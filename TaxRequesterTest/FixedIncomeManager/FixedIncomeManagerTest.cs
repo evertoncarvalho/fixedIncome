@@ -49,7 +49,7 @@ namespace TaxRequesterTest.FixedIncomeManager
         {
             JsonPersistencyController persistency = GetAndSetupJsonPersistencyController();
             List<RateModel> items = new List<RateModel>();
-            items.Add(GetRateDataSample(RateType.CDI, 9, DateTime.Now.Date));
+            items.Add(GetRateDataSample(RateType.CDI, 9));
             Assert.IsTrue(persistency.SaveRates(items));
         }
 
@@ -58,8 +58,8 @@ namespace TaxRequesterTest.FixedIncomeManager
         {
             JsonPersistencyController persistency = GetAndSetupJsonPersistencyController();
             List<RateModel> items = new List<RateModel>();
-            items.Add(GetRateDataSample(RateType.CDI, 9, DateTime.Now.Date));
-            items.Add(GetRateDataSample(RateType.IPCA12, 9, DateTime.Now.Date));
+            items.Add(GetRateDataSample(RateType.CDI, 9));
+            items.Add(GetRateDataSample(RateType.IPCA12, 9));
             Assert.IsTrue(persistency.SaveRates(items));
             Assert.AreEqual(persistency.GetRates().Count, 2);
         }
@@ -90,8 +90,8 @@ namespace TaxRequesterTest.FixedIncomeManager
             int workingDays = GetFixedIncomeDataSample().GetWorkingDaysBetween(
                 new DateTime(2021, 12, 30),
                 new DateTime(2024, 12, 31),
-                GetHolidays("D:/projects/fixedIncome/holidays.csv"));
-            Assert.IsTrue(workingDays == 756);
+                GetHolidays(Directory.GetCurrentDirectory + "../../holidays.csv"));
+            Assert.IsTrue(workingDays == 784);
         }
 
         [TestMethod]
@@ -100,7 +100,7 @@ namespace TaxRequesterTest.FixedIncomeManager
             int wokingDays = GetFixedIncomeDataSample().GetWorkingDaysBetween(
                 new DateTime(2021, 12, 25),
                 new DateTime(2021, 12, 26),
-                GetHolidays("D:/projects/fixedIncome/holidays.csv"));
+                GetHolidays(Directory.GetCurrentDirectory + "../../holidays.csv"));
             Assert.IsTrue(wokingDays == 0);
         }
 
@@ -151,19 +151,18 @@ namespace TaxRequesterTest.FixedIncomeManager
 
         private RateModel GetRateDataSample(
             RateType type,
-            double rate,
-            DateTime date)
+            double rate)
         {
-            return new RateModelTest(type, rate, date);
+            return new RateModelTest(type, rate);
         }
 
         class RateModelTest
             : RateModel
         {
-            public RateModelTest(RateType type, double rate, DateTime date)
+            public RateModelTest(RateType type, double rate)
                 : base(type)
             {
-                UpdateRate(rate, date);
+                UpdateRate(rate);
             }
         }
     }

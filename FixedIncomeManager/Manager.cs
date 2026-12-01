@@ -99,12 +99,12 @@ namespace FixedIncomeManager
             var cdi = requester.GetCDI();
             if(cdi != null )
             {
-                CDIRate.UpdateRate(cdi.Rate, cdi.RateDate);
+                CDIRate.UpdateRate(cdi.Rate);
             }
-            var ipca = requester.GetIPCALast12Months();
+            var ipca = requester.GetIPCA();
             if(ipca != null )
             {
-                IPCA12Rate.UpdateRate(ipca.Rate, ipca.RateDate);
+                IPCA12Rate.UpdateRate(ipca.Rate);
             }
         }
         private bool IsRateChanged(out RateModel? previousCDI, out RateModel? previousIPCA)

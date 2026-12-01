@@ -10,55 +10,24 @@ namespace TaxRequester
         public CDIData GetCDI()
         {
             string responseContent = RequestData(app.Default.CDIEndpoint);
-            return GetCDI(responseContent);
+            string cdiAsJson = CDIData.FormatResponse(responseContent);
+            return GetCDI(cdiAsJson);
         }
-
         protected CDIData GetCDI(string cdiAsJson)
         {
             return JsonConvert.DeserializeObject<CDIData>(cdiAsJson);
         }
 
-        public IPCAData? GetIPCALast12Months()
+        public IPCAData? GetIPCA()
         {
             string responseContent = RequestData(app.Default.IPCAEndpoint);
-            return !string.IsNullOrWhiteSpace(responseContent)
-                ? GetIPCALast12Months(responseContent)
-                : null;
+            string ipcaAsJson = IPCAData.FormatResponse(responseContent);
+            return GetIPCA(ipcaAsJson);
         }
-
-        protected IPCAData GetIPCALast12Months(string ipcaAsJson)
+        protected IPCAData GetIPCA(string ipcaAsJson)
         {
-            string[] ipcaSerie = ParseIPCASerie(ipcaAsJson);
-            return GetIPCADataFromSerie(ipcaSerie);
+            return JsonConvert.DeserializeObject<IPCAData>(ipcaAsJson);
         }
-
-        protected IPCAData GetIPCADataFromSerie(string[] ipcaSerie)
-        {
-            IPCAData ipcaData = new IPCAData();
-            foreach (string item in ipcaSerie)
-            {
-                string[] parts = item.Split(':');
-                DateTime aux = DateTime.ParseExact(parts[0], "yyyyMM", null);
-                if (ipcaData.RateDate < aux)
-                {
-                    ipcaData.RateDate = aux;
-                    ipcaData.Rate = double.Parse(parts[1].Replace(".", ","));
-                }
-            }
-            return ipcaData;
-        }
-
-        protected string[] ParseIPCASerie(string resposeFromIBGE)
-        {
-            string ipca12Id = "1737";
-            string ipcaSerieId = "serie\":{";
-            string ipca12 = resposeFromIBGE.Substring(resposeFromIBGE.IndexOf(ipca12Id));
-            ipca12 = ipca12.Substring(ipca12.IndexOf(ipcaSerieId));
-            ipca12 = ipca12.Substring(ipcaSerieId.Length, ipca12.IndexOf("}") - ipcaSerieId.Length);
-            ipca12 = ipca12.Replace("\"", "");
-            return ipca12.Split(',');
-        }
-
         private string RequestData(string endpoint)
         {
             ServicePointManager.Expect100Continue = true;
@@ -77,10 +46,11 @@ namespace TaxRequester
                         return reader.ReadToEnd();
                     }
                 }
-                catch (WebException)
+                catch (WebException ex)
                 {
                     //TODO log
-                    return string.Empty;
+                    Console.WriteLine(ex);
+                    return ex.Message;
                 }
             }
         }

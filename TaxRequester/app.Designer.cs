@@ -12,7 +12,7 @@ namespace TaxRequester {
     
     
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "17.6.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "18.12.0.0")]
     internal sealed partial class app : global::System.Configuration.ApplicationSettingsBase {
         
         private static app defaultInstance = ((app)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new app())));
@@ -25,7 +25,7 @@ namespace TaxRequester {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("https://www2.cetip.com.br/ConsultarTaxaDi/ConsultarTaxaDICetip.aspx")]
+        [global::System.Configuration.DefaultSettingValueAttribute("https://bcb.gov.br/api/servico/sitebcb/taxaselic/ultima")]
         public string CDIEndpoint {
             get {
                 return ((string)(this["CDIEndpoint"]));
@@ -34,7 +34,7 @@ namespace TaxRequester {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("https://servicodados.ibge.gov.br/api/v3/agregados/portal?view=object")]
+        [global::System.Configuration.DefaultSettingValueAttribute("https://bcb.gov.br/api/servico/sitebcb/indicadorinflacao")]
         public string IPCAEndpoint {
             get {
                 return ((string)(this["IPCAEndpoint"]));

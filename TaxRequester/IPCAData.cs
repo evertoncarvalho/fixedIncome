@@ -1,36 +1,27 @@
-﻿namespace TaxRequester
+﻿using Newtonsoft.Json;
+
+namespace TaxRequester
 {
-    /* "agregado":"1737",
-     * "id":"2265",
-     * "variavel":"IPCA - Variação acumulada em 12 meses",
-     * "unidade":"%",
-     * "resultados":[
-     * { "classificacoes":[ ],
-     *  "series":[
-     *  {
-     *  "localidade":{
-     *  "id":"1",
-     *  "nivel":{
-     *  "id":"N1",
-     *  "nome":"Brasil"
-     *  },
-     *  "nome":"Brasil"
-     *  },
-     *  "serie":{
-     *  "202109":"10.25",
-     *  "202110":"10.67"
-     *  }
-     */
     public class IPCAData
-        : CDIData
     {
-        public override string AsString
+        public string AsString
         {
             get
             {
-                return "ipca acumulado em 12 meses " + Rate
-                    + " data " + RateDate;
+                return "ipca acumulado em 12 meses " + Rate;
             }
+        }
+
+        [JsonProperty("taxaInflacao")]
+        [JsonConverter(typeof(RateConverter))]
+        public double Rate { get; internal set; } = 0f;
+
+        internal static string FormatResponse(string responseContent)
+        {
+            // {"conteudo":[{"titulo":"INDICADOR_INFLACAO","anoMeta":2026.0,"taxaMeta":3.0,"margemErro":1.5,"taxaInflacao":4.63,"Acumulada":3.59}]}
+            int begin = responseContent.IndexOf("[");
+            return responseContent.Substring(begin + 1,
+                responseContent.Length - begin - 3);
         }
     }
 }

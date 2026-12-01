@@ -1,37 +1,44 @@
 ﻿using Newtonsoft.Json;
-using System;
 
 namespace TaxRequester
 {
-    //{ "taxa":"7,65","dataTaxa":"04/11/2021","indice":"33.284,31","dataIndice":"05/11/2021"}
     public class CDIData
     {
+        private const double cdiTick_ = .25;
+        private const double over_ = .1;
+        private double rate_ = 0d;
+
         [JsonIgnore]
-        public virtual string AsString
+        public string AsString
         {
             get
             {
-                return "cdi " + Rate
-                    + " cdi date " + RateDate
-                    + " index " + Index
-                    + " index date" + IndexDate;
+                return "cdi " + Rate;
             }
         }
 
-        [JsonProperty("taxa")]
+        [JsonProperty("MetaSelic")]
         [JsonConverter(typeof(RateConverter))]
-        public double Rate { get; set; } = 0f;
+        public double Rate
+        {
+            get
+            {
+                return rate_;
+            }
+            internal set
+            {
+                rate_ = value % cdiTick_ == 0
+                    ? value - over_
+                    : value;
+            }
+        }
 
-        [JsonProperty("dataTaxa")]
-        [JsonConverter(typeof(RateDateConverter))]
-        public DateTime RateDate { get; set; } = DateTime.MinValue;
-
-        [JsonProperty("indice")]
-        [JsonConverter(typeof(RateConverter))]
-        public double Index { get; set; } = 0f;
-
-        [JsonProperty("dataIndice")]
-        [JsonConverter(typeof(RateDateConverter))]
-        public DateTime IndexDate { get; set; } = DateTime.MinValue;
+        internal static string FormatResponse(string responseContent)
+        {
+            // {"conteudo":[{"DataReuniaoCopom":"2026-11-04T03:00:00Z","Vies":"n/a","MetaSelic":13.75}]}
+            int begin = responseContent.IndexOf("[");
+            return responseContent.Substring(begin + 1,
+                responseContent.Length - begin - 3);
+        }
     }
 }
