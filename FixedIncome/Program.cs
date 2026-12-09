@@ -1,5 +1,4 @@
 ﻿using FixedIncomeManager;
-using System.Text;
 
 namespace FixedIncome
 {
@@ -12,9 +11,50 @@ namespace FixedIncome
             persistency.SaveBonds(
                 new FixedIncomeManager.Persistence.SpreadsheetCsvParser().GetBonds());
             Manager manager = new Manager(persistency);
-            Print(manager);
+            var commands = GetCommands(manager);
+            Loop(manager, commands);
             manager.Save();
-            Console.ReadKey();
+        }
+
+        static Dictionary<string, ICommand> GetCommands(Manager manager)
+        {
+            Dictionary<string, ICommand> commands
+                = new Dictionary<string, ICommand>(StringComparer.OrdinalIgnoreCase);
+            void Register(ICommand command) => commands[command.Name] = command;
+            Register(new PrintTax(manager));
+            Register(new PrintBonds(manager));
+            Register(new PrintSummary(manager));
+            Register(new Help(commands.Values));
+
+            return commands;
+        }
+
+        static void Loop(Manager manager, Dictionary<string, ICommand> commands)
+        {
+            while(true)
+            {
+                Console.Write("> ");
+                string? input = Console.ReadLine();
+                if (string.IsNullOrEmpty(input))
+                {
+                    continue;
+                }
+                string[] args = input.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                string commandName = args[0];
+                string[] commandArgs = args.Skip(1).ToArray();
+                if(commandName.Equals("exit", StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+                if(commands.TryGetValue(commandName, out ICommand? command))
+                {
+                    command.Execute(commandArgs);
+                }
+                else
+                {
+                    commands["help"].Execute(commandArgs);
+                }
+            }
         }
 
         static void CreatePersistencyDirectory()
@@ -24,65 +64,6 @@ namespace FixedIncome
             {
                 Directory.CreateDirectory(directory);
             }
-        }
-
-        static void Print(Manager manager)
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-            PrintTax(manager);
-            PrintBonds(manager);
-            PrintSummary(manager);
-        }
-
-        static void PrintTax(Manager manager)
-        {
-            StringBuilder builder = new StringBuilder("cdi ");
-            string unnavailable = "indisponível\n";
-            if (manager.CDIRate != null)
-            {
-                builder.Append($"{manager.CDIRate.Rate}\n");
-            }
-            else
-            {
-                builder.Append(unnavailable);
-            }
-            builder.Append("ipca ");
-            if (manager.IPCA12Rate != null)
-            {
-                builder.Append($"{manager.IPCA12Rate.Rate}\n");
-            }
-            else
-            {
-                builder.Append("indisponível\n");
-            }
-            Console.WriteLine(builder);
-        }
-
-        static void PrintBonds(Manager manager)
-        {
-            int count = 0;
-            foreach (var item in manager.Get())
-            {
-                Console.WriteLine("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}",
-                    ++count,
-                    item.Capital.ToString("C"),
-                    item.Hiring.ToString("dd/MM/yy"),
-                    item.CurrentBondValue.ToString("C"),
-                    item.BondValueAtExpiration.ToString("C"),
-                    item.Expiration.ToString("dd/MM/yy"),
-                    item.Type,
-                    item.Indexer == FixedIncomeManager.Models.FixedIncomeIndexer.CDI_PLUS ? "CDI+" : item.Indexer,
-                    item.Name);
-            }
-        }
-
-        static void PrintSummary(Manager manager)
-        {
-            FixedIncomeSummaryData summary = manager.GetSummary();
-            Console.WriteLine("\nCapital:\t\t{0:C}\nCurrent Value:\t\t{1:C}\nAt Expiration:\t\t{2:C}",
-                summary.Capital,
-                summary.CurrentValue,
-                summary.ValueAtExpiration);
         }
     }
 }
