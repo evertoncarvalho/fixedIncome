@@ -28,6 +28,7 @@ namespace FixedIncome
 
         static void Print(Manager manager)
         {
+            Console.OutputEncoding = Encoding.UTF8;
             PrintTax(manager);
             PrintBonds(manager);
             PrintSummary(manager);
@@ -70,7 +71,7 @@ namespace FixedIncome
                     item.BondValueAtExpiration.ToString("C"),
                     item.Expiration.ToString("dd/MM/yy"),
                     item.Type,
-                    item.Indexer,
+                    item.Indexer == FixedIncomeManager.Models.FixedIncomeIndexer.CDI_PLUS ? "CDI+" : item.Indexer,
                     item.Name);
             }
         }

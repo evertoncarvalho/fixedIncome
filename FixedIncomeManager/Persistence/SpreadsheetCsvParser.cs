@@ -1,4 +1,5 @@
 ﻿using FixedIncomeManager.Models;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using TaxRequester;
 
 namespace FixedIncomeManager.Persistence
@@ -33,7 +34,7 @@ namespace FixedIncomeManager.Persistence
                     {
                         string line = reader.ReadLine();
                         string[] parts = line.Split(';');
-                        DateTime lastBondValueUpdate = DateTime.Parse(parts[1]);
+                        DateTime lastBondValueUpdate = DateTime.Parse(parts[2]);
                         while ((line = reader.ReadLine()) != null)
                         {
                             var fixedIncome = GetFixedIncomeDataFromCSV(
@@ -78,6 +79,19 @@ namespace FixedIncomeManager.Persistence
                 : FixedIncomeTaxType.PRE;
         }
 
+        protected FixedIncomeIndexer GetFixedIncomeIndexer(string indexer)
+        {
+            switch (indexer.ToLower())
+            {
+                case "ipca":
+                    return FixedIncomeIndexer.IPCA;
+                case "cdi":
+                    return FixedIncomeIndexer.CDI;
+                default:
+                    return FixedIncomeIndexer.CDI_PLUS;
+            }
+        }
+
         protected FixedIncomeModel GetFixedIncomeDataFromCSV(
             string csv,
             DateTime? lastBondValueUpdate = null)
@@ -94,16 +108,17 @@ namespace FixedIncomeManager.Persistence
             {
                 return null;
             }
+
             FixedIncomeModel fixedIncome = new FixedIncomeModel(
-                parts[7],
-                parts[19],
-                double.Parse(parts[0], System.Globalization.NumberStyles.Currency),
+                parts[0],
+                parts[4],
                 double.Parse(parts[1], System.Globalization.NumberStyles.Currency),
-                double.Parse(parts[3].Trim('%')),
-                (FixedIncomeType)Enum.Parse(typeof(FixedIncomeType), parts[20]),
-                GetFixedIncomeTaxType(parts[21]),
-                (FixedIncomeIndexer)Enum.Parse(typeof(FixedIncomeIndexer), parts[4]),
-                DateTime.Parse(parts[2]),
+                double.Parse(parts[2], System.Globalization.NumberStyles.Currency),
+                double.Parse(parts[5].Trim('%')),
+                (FixedIncomeType)Enum.Parse(typeof(FixedIncomeType), parts[8]),
+                GetFixedIncomeTaxType(parts[7]),
+                GetFixedIncomeIndexer(parts[6]),
+                DateTime.Parse(parts[3]),
                 DateTime.Parse(parts[18]));
             if (lastBondValueUpdate != null)
             {

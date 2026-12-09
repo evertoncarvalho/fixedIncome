@@ -8,11 +8,17 @@ namespace FixedIncomeManager.Models
     }
     public class RateModel
     {
+        /// <summary>
+        /// Used with DbEntities
+        /// </summary>
+        public ulong Id { get; set; }
         public double Rate { get; private set; } = 1d;
         public RateType Type { get; private set; }
+        public DateTime Date { get; set; }
         public RateModel(RateType type)
         {
             Type = type;
+            Date = DateTime.Now.Date;
         }
         internal protected void UpdateRate(double rate)
         {

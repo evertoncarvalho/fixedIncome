@@ -42,6 +42,10 @@
         private readonly FixedIncomeCalculator _calculator;
 
         /// <summary>
+        /// Used with DbEntities
+        /// </summary>
+        public ulong Id { get; set; }
+        /// <summary>
         /// Name of the company
         /// </summary>
         public string Name { get; private set; }
@@ -139,8 +143,8 @@
 
         public FixedIncomeModel(
             string name,
-            string broker,
-            double capital,
+            string broker,  
+            double capital, 
             double lastBondValue,
             double remuneration,
             FixedIncomeType type,
