@@ -1,5 +1,6 @@
 ﻿using FixedIncomeManager.Models;
 using FixedIncomeManager.Persistence;
+using Serilog;
 using TaxRequester;
 
 using Holidays = System.Collections.Generic.List<System.DateTime>;
@@ -14,6 +15,7 @@ namespace FixedIncomeManager
         public RateModel IPCA12Rate { get; private set; } = new RateModel(RateType.IPCA12);
         public Manager(IBondsPersistency<FixedIncomeModel, RateModel> persistency)
         {
+            InitLog();
             _persistency = persistency;
             _fixedIncome.AddRange(_persistency.GetBonds());
             Initialize();
@@ -77,7 +79,7 @@ namespace FixedIncomeManager
             Holidays holidays = GetHolidays();
             GetCurrentRates();
             RateModel? previousCDI, previousIPCA12;
-            if(IsRateChanged(out previousCDI, out previousIPCA12))
+            if (IsRateChanged(out previousCDI, out previousIPCA12))
             {
                 UpdateBondsProjections(
                     previousCDI,
@@ -97,12 +99,12 @@ namespace FixedIncomeManager
         {
             Requester requester = new Requester();
             var cdi = requester.GetCDI();
-            if(cdi != null )
+            if (cdi != null)
             {
                 CDIRate.UpdateRate(cdi.Rate);
             }
             var ipca = requester.GetIPCA();
-            if(ipca != null )
+            if (ipca != null)
             {
                 IPCA12Rate.UpdateRate(ipca.Rate);
             }
@@ -112,7 +114,7 @@ namespace FixedIncomeManager
             previousCDI = null;
             previousIPCA = null;
             var rateList = _persistency.GetRates();
-            if(rateList.Count == 0)
+            if (rateList.Count == 0)
             {
                 return false;
             }
@@ -124,7 +126,7 @@ namespace FixedIncomeManager
         private void UpdateBondsProjections(
             RateModel cdi, RateModel ipca12, Holidays holidays, bool setLastUpdateDate = false)
         {
-            foreach(FixedIncomeModel item in _fixedIncome)
+            foreach (FixedIncomeModel item in _fixedIncome)
             {
                 item.UpdateBondsValueProjections(
                     item.Indexer == FixedIncomeIndexer.IPCA
@@ -155,6 +157,17 @@ namespace FixedIncomeManager
                 Console.WriteLine(ex.Message);
             }
             return holidays;
+        }
+        private void InitLog()
+        {
+            string? rootPath = Path.GetPathRoot(Environment.SystemDirectory);
+            if(string.IsNullOrEmpty(rootPath))
+            {
+                rootPath = "C:/";
+            }
+            Log.Logger = new LoggerConfiguration()
+                .WriteTo.File(rootPath + "logs/fixed-income-.log", rollingInterval: RollingInterval.Day)
+                .CreateLogger();
         }
     }
 }

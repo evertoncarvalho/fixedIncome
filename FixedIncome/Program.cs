@@ -1,4 +1,5 @@
 ﻿using FixedIncomeManager;
+using Serilog;
 
 namespace FixedIncome
 {
@@ -11,6 +12,7 @@ namespace FixedIncome
             persistency.SaveBonds(
                 new FixedIncomeManager.Persistence.SpreadsheetCsvParser().GetBonds());
             Manager manager = new Manager(persistency);
+            Log.Information("start");
             var commands = GetCommands(manager);
             Loop(manager, commands);
             manager.Save();
@@ -46,6 +48,7 @@ namespace FixedIncome
                 string[] commandArgs = args.Skip(1).ToArray();
                 if(commandName.Equals("exit", StringComparison.OrdinalIgnoreCase))
                 {
+                    Log.CloseAndFlush();
                     return;
                 }
                 if(commands.TryGetValue(commandName, out ICommand? command))
