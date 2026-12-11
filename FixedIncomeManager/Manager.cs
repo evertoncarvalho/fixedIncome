@@ -26,7 +26,7 @@ namespace FixedIncomeManager
             double remuneration,
             double lastBondValue,
             FixedIncomeType type,
-            FixedIncomeTaxType taxType,
+            FixedIncomeRateType rateType,
             FixedIncomeIndexer indexer,
             DateTime hiring,
             DateTime expiration)
@@ -38,7 +38,7 @@ namespace FixedIncomeManager
                             lastBondValue,
                             remuneration,
                             type,
-                            taxType,
+                            rateType,
                             indexer,
                             hiring,
                             expiration));

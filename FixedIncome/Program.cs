@@ -24,6 +24,8 @@ namespace FixedIncome
             Register(new PrintTax(manager));
             Register(new PrintBonds(manager));
             Register(new PrintSummary(manager));
+            Register(new InsertBond(manager));
+            Register(new FillDataBase(manager));
             Register(new Help(commands.Values));
 
             return commands;

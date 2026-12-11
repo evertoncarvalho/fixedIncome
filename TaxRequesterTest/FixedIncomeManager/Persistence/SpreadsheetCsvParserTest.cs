@@ -25,15 +25,15 @@ namespace TaxRequesterTest.FixedIncomeManager.Persistence
                     $"0,000437392423016"));
         }
         [TestMethod]
-        public void GetFixedIncomeTaxTypeTest()
+        public void GetFixedIncomeRateTypeTest()
         {
-            Assert.AreEqual(GetFixedIncomeTaxType("Pós"), FixedIncomeTaxType.POST);
-            Assert.AreEqual(GetFixedIncomeTaxType("Pré"), FixedIncomeTaxType.PRE);
+            Assert.AreEqual(GetFixedIncomeRateType("Pós"), FixedIncomeRateType.FLOATING_RATE);
+            Assert.AreEqual(GetFixedIncomeRateType("Pré"), FixedIncomeRateType.FIXED_RATE);
         }
         [TestMethod]
-        public void GetFixedIncomeTaxTypeWithInvalidCharacter()
+        public void GetFixedIncomeRateTypeWithInvalidCharacter()
         {
-            Assert.AreEqual(GetFixedIncomeTaxType("P�s"), FixedIncomeTaxType.POST);
+            Assert.AreEqual(GetFixedIncomeRateType("P�s"), FixedIncomeRateType.FLOATING_RATE);
         }
     }
 }

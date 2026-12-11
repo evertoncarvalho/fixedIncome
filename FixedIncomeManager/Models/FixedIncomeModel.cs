@@ -1,4 +1,6 @@
-﻿namespace FixedIncomeManager.Models
+﻿using Newtonsoft.Json;
+
+namespace FixedIncomeManager.Models
 {
     public enum FixedIncomeIndexer
         : short
@@ -10,11 +12,13 @@
         IPCA
     }
 
-    public enum FixedIncomeTaxType
+    public enum FixedIncomeRateType
         : short
     {
-        PRE,
-        POST
+        //pré
+        FIXED_RATE,
+        //pós
+        FLOATING_RATE
     }
 
     public enum FixedIncomeType
@@ -68,7 +72,7 @@
         /// <summary>
         /// Indicates when the remuneration can float.
         /// </summary>
-        public FixedIncomeTaxType TaxType { get; private set; }
+        public FixedIncomeRateType RateType { get; private set; }
         /// <summary>
         /// Rate used for bonds remuneration
         /// </summary>
@@ -114,7 +118,7 @@
         /// <summary>
         /// Brazilian taxation for fixed income
         /// </summary>
-        public virtual double Taxation
+        public virtual double Tax
         {
             get
             {
@@ -140,15 +144,29 @@
                 return 0.15f;
             }
         }
-
+        [JsonConstructor]
         public FixedIncomeModel(
             string name,
-            string broker,  
-            double capital, 
+            double capital,
+            DateTime hiring,
+            string broker,
+            double remuneration,
+            FixedIncomeIndexer indexer,
+            FixedIncomeRateType rateType,
+            FixedIncomeType type,
+            DateTime expiration)
+            : this(name, broker, capital, 0, remuneration, type, rateType, indexer, hiring, expiration)
+        {
+            //NOOP
+        }
+        public FixedIncomeModel(
+            string name,
+            string broker,
+            double capital,
             double lastBondValue,
             double remuneration,
             FixedIncomeType type,
-            FixedIncomeTaxType taxType,
+            FixedIncomeRateType rateType,
             FixedIncomeIndexer indexer,
             DateTime hiring,
             DateTime expiration)
@@ -159,7 +177,7 @@
             LastBondValue = lastBondValue;
             Remuneration = remuneration;
             Type = type;
-            TaxType = taxType;
+            RateType = rateType;
             Indexer = indexer;
             Hiring = hiring;
             Expiration = expiration;
@@ -183,7 +201,7 @@
             List<DateTime> holidays,
             bool setLastUpdateDate)
         {
-            if (TaxType == FixedIncomeTaxType.PRE)
+            if (RateType == FixedIncomeRateType.FIXED_RATE)
             {
                 PreFixedProjection(
                     rateData,
@@ -223,21 +241,21 @@
                 today,
                 holidays,
                 rateData,
-                FixedIncomeTaxType.POST);
+                FixedIncomeRateType.FLOATING_RATE);
             BondValueAtExpiration = GetFutureValue(
                 LastBondValue,
                 LastBondValueUpdate,
                 Expiration,
                 holidays,
                 rateData,
-                FixedIncomeTaxType.POST);
+                FixedIncomeRateType.FLOATING_RATE);
             NetBondValueAtExpiration = GetFutureValue(
                 CurrentBondValue,
                 today,
                 Expiration,
                 holidays,
                 rateData,
-                FixedIncomeTaxType.POST);
+                FixedIncomeRateType.FLOATING_RATE);
         }
 
         public void PreFixedProjection(
@@ -254,14 +272,14 @@
                 DateTime.Today,
                 holidays,
                 rateData,
-                FixedIncomeTaxType.PRE);
+                FixedIncomeRateType.FIXED_RATE);
             BondValueAtExpiration = GetFutureValue(
                 Capital,
                 Hiring,
                 Expiration,
                 holidays,
                 rateData,
-                FixedIncomeTaxType.PRE);
+                FixedIncomeRateType.FIXED_RATE);
             //TODO corrigir
             NetBondValueAtExpiration = GetFutureValue(
                 Capital,
@@ -269,7 +287,7 @@
                 Expiration,
                 holidays,
                 rateData,
-                FixedIncomeTaxType.PRE);
+                FixedIncomeRateType.FIXED_RATE);
         }
 
         public double GetFutureValue(
@@ -278,11 +296,11 @@
             DateTime end,
             List<DateTime> holidays,
             RateModel rateData,
-            FixedIncomeTaxType taxType)
+            FixedIncomeRateType rateType)
         {
             return initialValue *
                 Math.Pow(
-                    taxType == FixedIncomeTaxType.POST
+                    rateType == FixedIncomeRateType.FLOATING_RATE
                         ? GetDailyPostTaxRemuneration(rateData.Rate)
                         : GetDailyPreTaxRemuneration(),
                     GetWorkingDaysBetween(

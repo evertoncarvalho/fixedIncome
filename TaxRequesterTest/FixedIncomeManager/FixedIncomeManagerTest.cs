@@ -28,7 +28,7 @@ namespace TaxRequesterTest.FixedIncomeManager
                 0f,
                 0f,
                 FixedIncomeType.CDB,
-                FixedIncomeTaxType.POST,
+                FixedIncomeRateType.FLOATING_RATE,
                 FixedIncomeIndexer.CDI,
                 DateTime.Now,
                 DateTime.Now);
@@ -143,7 +143,7 @@ namespace TaxRequesterTest.FixedIncomeManager
                 0f,
                 0f,
                 FixedIncomeType.CDB,
-                FixedIncomeTaxType.POST,
+                FixedIncomeRateType.FLOATING_RATE,
                 FixedIncomeIndexer.CDI,
                 DateTime.Now,
                 DateTime.Now);

@@ -71,12 +71,12 @@ namespace FixedIncomeManager.Persistence
             return null;
         }
 
-        protected FixedIncomeTaxType GetFixedIncomeTaxType(string taxType)
+        protected FixedIncomeRateType GetFixedIncomeRateType(string rateType)
         {
-            return taxType.Equals("Pós")
-                || taxType.Equals("P�s")
-                ? FixedIncomeTaxType.POST
-                : FixedIncomeTaxType.PRE;
+            return rateType.Equals("Pós")
+                || rateType.Equals("P�s")
+                ? FixedIncomeRateType.FLOATING_RATE
+                : FixedIncomeRateType.FIXED_RATE;
         }
 
         protected FixedIncomeIndexer GetFixedIncomeIndexer(string indexer)
@@ -116,7 +116,7 @@ namespace FixedIncomeManager.Persistence
                 double.Parse(parts[2], System.Globalization.NumberStyles.Currency),
                 double.Parse(parts[5].Trim('%')),
                 (FixedIncomeType)Enum.Parse(typeof(FixedIncomeType), parts[8]),
-                GetFixedIncomeTaxType(parts[7]),
+                GetFixedIncomeRateType(parts[7]),
                 GetFixedIncomeIndexer(parts[6]),
                 DateTime.Parse(parts[3]),
                 DateTime.Parse(parts[18]));

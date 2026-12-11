@@ -14,7 +14,7 @@ namespace TaxRequesterTest.FixedIncomeManager
                   0f,
                   0f,
                   FixedIncomeType.CDB,
-                  FixedIncomeTaxType.POST,
+                  FixedIncomeRateType.FLOATING_RATE,
                   FixedIncomeIndexer.CDI,
                   DateTime.Now,
                   DateTime.Now)
@@ -70,15 +70,15 @@ namespace TaxRequesterTest.FixedIncomeManager
             Type = type;
             Hiring = hiringDate;
             Expiration = Hiring.AddDays(179);
-            bool ok = Taxation == 0f;
+            bool ok = Tax == 0f;
             Expiration = Hiring.AddDays(359);
-            ok &= Taxation == 0f;
+            ok &= Tax == 0f;
             Expiration = Hiring.AddDays(719);
-            ok &= Taxation == 0f;
+            ok &= Tax == 0f;
             Expiration = Hiring.AddDays(720);
-            ok &= Taxation == 0f;
+            ok &= Tax == 0f;
             Expiration = Hiring.AddDays(1096);
-            ok &= Taxation == 0f;
+            ok &= Tax == 0f;
             return ok;
         }
         private bool CheckTaxBonds(
@@ -88,15 +88,15 @@ namespace TaxRequesterTest.FixedIncomeManager
             Type = type;
             Hiring = hiringDate;
             Expiration = Hiring.AddDays(179);
-            bool ok = Taxation == 0.225f;
+            bool ok = Tax == 0.225f;
             Expiration = Hiring.AddDays(359);
-            ok &= Taxation == 0.2f;
+            ok &= Tax == 0.2f;
             Expiration = Hiring.AddDays(719);
-            ok &= Taxation == 0.175f;
+            ok &= Tax == 0.175f;
             Expiration = Hiring.AddDays(720);
-            ok &= Taxation == 0.15f;
+            ok &= Tax == 0.15f;
             Expiration = Hiring.AddDays(1096);
-            ok &= Taxation == 0.15f;
+            ok &= Tax == 0.15f;
             return ok;
         }
     }
