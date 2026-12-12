@@ -1,4 +1,5 @@
 ﻿using FixedIncomeManager;
+using FixedIncomeManager.Commands;
 using Serilog;
 
 namespace FixedIncome
@@ -9,8 +10,8 @@ namespace FixedIncome
         {
             CreatePersistencyDirectory();
             var persistency = new FixedIncomeManager.Persistence.JsonPersistencyController();
-            persistency.SaveBonds(
-                new FixedIncomeManager.Persistence.SpreadsheetCsvParser().GetBonds());
+            //persistency.SaveBonds(
+            //    new FixedIncomeManager.Persistence.SpreadsheetCsvParser().GetBonds());
             Manager manager = new Manager(persistency);
             Log.Information("start");
             var commands = GetCommands(manager);
@@ -23,7 +24,7 @@ namespace FixedIncome
             Dictionary<string, ICommand> commands
                 = new Dictionary<string, ICommand>(StringComparer.OrdinalIgnoreCase);
             void Register(ICommand command) => commands[command.Name] = command;
-            Register(new PrintTax(manager));
+            Register(new PrintRates(manager));
             Register(new PrintBonds(manager));
             Register(new PrintSummary(manager));
             Register(new InsertBond(manager));
@@ -53,11 +54,11 @@ namespace FixedIncome
                 }
                 if(commands.TryGetValue(commandName, out ICommand? command))
                 {
-                    command.Execute(commandArgs);
+                    Console.WriteLine(command.ExecuteAsync(commandArgs).Result);
                 }
                 else
                 {
-                    commands["help"].Execute(commandArgs);
+                    Console.WriteLine(commands["help"].ExecuteAsync(commandArgs).Result);
                 }
             }
         }

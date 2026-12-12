@@ -16,11 +16,12 @@ namespace FixedIncomeManager
         public Manager(IBondsPersistency<FixedIncomeModel, RateModel> persistency)
         {
             InitLog();
+            persistency.SaveBonds(
+                new FixedIncomeManager.Persistence.SpreadsheetCsvParser().GetBonds());
             _persistency = persistency;
             _fixedIncome.AddRange(_persistency.GetBonds());
             Initialize();
         }
-
         public bool Add(
             string name,
             string broker,
@@ -45,18 +46,15 @@ namespace FixedIncomeManager
                             hiring,
                             expiration));
         }
-
         private bool Add(FixedIncomeModel fixedIncomeData)
         {
             _fixedIncome.Add(fixedIncomeData);
             return true;
         }
-
         public List<FixedIncomeModel> Get()
         {
             return _fixedIncome;
         }
-
         public FixedIncomeSummaryData GetSummary()
         {
             FixedIncomeSummaryData data = new FixedIncomeSummaryData();
@@ -68,12 +66,10 @@ namespace FixedIncomeManager
             }
             return data;
         }
-
         public void Save()
         {
             _persistency.SaveBonds(_fixedIncome);
         }
-
         protected void Initialize()
         {
             Holidays holidays = GetHolidays();
