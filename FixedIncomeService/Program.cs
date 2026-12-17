@@ -1,6 +1,8 @@
+using Endpoints;
 using FixedIncomeManager.Models;
 using FixedIncomeManager.Persistence;
-using FixedIncomeService;
+using FixedIncomeService.Handlers;
+using FixedIncomeService.Services;
 using Microsoft.AspNetCore.Connections;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,29 +15,14 @@ builder.Services.AddSingleton<FixedIncomeManager.Manager>();
 builder.Services.AddSingleton<CommandsService>();
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenLocalhost(1818);
-    options.ListenLocalhost(1819, listenOptions =>
+    options.ListenLocalhost(builder.Configuration.GetValue<int?>("ServerPorts:Http") ?? 1818);
+    options.ListenLocalhost(builder.Configuration.GetValue<int?>("ServerPorts:Terminal") ?? 1819,
+        listenOptions =>
     {
         listenOptions.UseConnectionHandler<TerminalConnectionHandler>();
     });
 });
 var app = builder.Build();
-
-app.MapGet("/commands", async (HttpRequest request, CommandsService service) =>
-{
-    var result = await service.Commands["help"].ExecuteAsync(new string[0]);
-    if (request.Headers.Accept.ToString().Contains("application/json"))
-    {
-        return Results.Ok(result);
-    }
-    return Results.Text(result.ToString(), "text/plain");
-});
-app.MapPost("/execute", async (Request request, CommandsService service,
-    CancellationToken cancellationToken) =>
-{
-    var result = await service.ExecuteAsync(request.command, request.args, cancellationToken);
-    return Results.Ok(result);
-});
+app.MapCommandEndpoints();
 app.Run();
-public record Request(string command, string[] args);
 

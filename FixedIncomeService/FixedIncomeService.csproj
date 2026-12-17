@@ -14,4 +14,8 @@
   <ItemGroup>
     <ProjectReference Include="..\FixedIncomeManager\FixedIncomeManager.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Endpoints\" />
+  </ItemGroup>
 </Project>
