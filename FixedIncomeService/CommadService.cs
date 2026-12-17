@@ -5,7 +5,7 @@ namespace FixedIncomeService
 {
     public class CommandsService
     {
-        public required Dictionary<string, ICommand> Commands { get; set; }
+        public required Dictionary<string, ICommandBase> Commands { get; set; }
         public string CommandNames
         {
             get
@@ -18,10 +18,10 @@ namespace FixedIncomeService
         {
             InitCommands(fixedIncomeManager);
         }
-        public async Task<string> ExecuteAsync(string commandName, string[] args,
+        public async Task<object> ExecuteAsync(string commandName, string[] args,
             CancellationToken cancellationToken = default)
         {
-            if (Commands.TryGetValue(commandName, out ICommand? command))
+            if (Commands.TryGetValue(commandName, out ICommandBase? command))
             {
                 var result = await command.ExecuteAsync(args);
                 return result;
@@ -30,8 +30,12 @@ namespace FixedIncomeService
         }
         private void InitCommands(Manager manager)
         {
-            Commands = new Dictionary<string, ICommand>(StringComparer.OrdinalIgnoreCase);
-            void Register(ICommand command) => Commands[command.Name] = command;
+            /*
+            curl.exe-- % -X POST http://localhost:1818/execute -H "Content-Type: application/json" -d "{\"command\": \"list-bonds\", \"args\": []}"
+            */
+            Commands = new Dictionary<string, ICommandBase>(StringComparer.OrdinalIgnoreCase);
+            void Register(ICommandBase command) => Commands[command.Name] = command;
+
             Register(new PrintRates(manager));
             Register(new PrintBonds(manager));
             Register(new PrintSummary(manager));

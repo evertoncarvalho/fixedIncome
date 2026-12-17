@@ -3,7 +3,7 @@ using FixedIncomeManager.Persistence;
 
 namespace FixedIncomeManager.Commands
 {
-    public class InsertBond : ICommand
+    public class InsertBond : ICommand<string>
     {
         private readonly Manager _manager;
         private readonly AppDbContext _sqlite;
@@ -28,7 +28,9 @@ namespace FixedIncomeManager.Commands
                 return "Add new bond into database.";
             }
         }
-        public async Task<string> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
+        public async Task<object> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
+            => await ExecuteTypedAsync(args, cancellationToken); 
+        public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
         {
             string ret = "ok";
             FixedIncomeModel? bond = GetBondFromInput(args, out IEnumerable<string> invalidInputs);
@@ -48,7 +50,7 @@ namespace FixedIncomeManager.Commands
                 uint count = 0;
                 foreach (var item in sqlite.GetBonds())
                 {
-                    Console.WriteLine("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}",
+                    Console.WriteLine("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\r",
                         ++count,
                         item.Capital.ToString("C"),
                         item.Hiring.ToString("dd/MM/yy"),

@@ -1,11 +1,15 @@
 ﻿namespace FixedIncomeManager.Commands
 {
-    public interface ICommand
+    public interface ICommandBase
     {
         public bool Available { get; }
         public string Name { get; }
         public string Usage { get; }
         public string Discription { get; }
-        public Task<string> ExecuteAsync(string[] args, CancellationToken cancellationToken = default);
+        public Task<object> ExecuteAsync(string[] args, CancellationToken cancellationToken = default);
+    }
+    public interface ICommand<Result> : ICommandBase
+    {
+        public Task<Result> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default);
     }
 }

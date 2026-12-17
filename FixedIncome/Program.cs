@@ -10,20 +10,17 @@ namespace FixedIncome
         {
             CreatePersistencyDirectory();
             var persistency = new FixedIncomeManager.Persistence.JsonPersistencyController();
-            //persistency.SaveBonds(
-            //    new FixedIncomeManager.Persistence.SpreadsheetCsvParser().GetBonds());
             Manager manager = new Manager(persistency);
             Log.Information("start");
             var commands = GetCommands(manager);
             Loop(manager, commands);
             manager.Save();
         }
-
-        static Dictionary<string, ICommand> GetCommands(Manager manager)
+        static Dictionary<string, ICommandBase> GetCommands(Manager manager)
         {
-            Dictionary<string, ICommand> commands
-                = new Dictionary<string, ICommand>(StringComparer.OrdinalIgnoreCase);
-            void Register(ICommand command) => commands[command.Name] = command;
+            Dictionary<string, ICommandBase> commands
+                = new Dictionary<string, ICommandBase>(StringComparer.OrdinalIgnoreCase);
+            void Register(ICommandBase command) => commands[command.Name] = command;
             Register(new PrintRates(manager));
             Register(new PrintBonds(manager));
             Register(new PrintSummary(manager));
@@ -33,8 +30,7 @@ namespace FixedIncome
 
             return commands;
         }
-
-        static void Loop(Manager manager, Dictionary<string, ICommand> commands)
+        static void Loop(Manager manager, Dictionary<string, ICommandBase> commands)
         {
             while(true)
             {
@@ -52,9 +48,9 @@ namespace FixedIncome
                     Log.CloseAndFlush();
                     return;
                 }
-                if(commands.TryGetValue(commandName, out ICommand? command))
+                if(commands.TryGetValue(commandName, out ICommandBase? command))
                 {
-                    Console.WriteLine(command.ExecuteAsync(commandArgs).Result);
+                    Console.WriteLine(command.ExecuteAsync(commandArgs).Result.ToString());
                 }
                 else
                 {
@@ -62,7 +58,6 @@ namespace FixedIncome
                 }
             }
         }
-
         static void CreatePersistencyDirectory()
         {
             string directory = "persistency";

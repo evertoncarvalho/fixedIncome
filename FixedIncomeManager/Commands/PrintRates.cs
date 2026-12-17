@@ -2,7 +2,7 @@
 
 namespace FixedIncomeManager.Commands
 {
-    public class PrintRates : ICommand
+    public class PrintRates : ICommand<string>
     {
         private readonly Manager _manager;
         public PrintRates(Manager manager)
@@ -13,13 +13,15 @@ namespace FixedIncomeManager.Commands
         public string Name { get { return "show-rates"; } }
         public string Usage { get { return Name; } }
         public string Discription { get { return "Show the current value of rates."; } }
-        public async Task<string> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
+        public async Task<object> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
+            => await ExecuteTypedAsync(args, cancellationToken); 
+        public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
         {
             StringBuilder builder = new StringBuilder("cdi ");
-            string unnavailable = "indisponível\n";
+            string unnavailable = "indisponível\r\n";
             if (_manager.CDIRate != null)
             {
-                builder.Append($"{_manager.CDIRate.Rate}\n");
+                builder.Append($"{_manager.CDIRate.Rate}\r\n");
             }
             else
             {
@@ -28,11 +30,11 @@ namespace FixedIncomeManager.Commands
             builder.Append("ipca ");
             if (_manager.IPCA12Rate != null)
             {
-                builder.Append($"{_manager.IPCA12Rate.Rate}\n");
+                builder.Append($"{_manager.IPCA12Rate.Rate}\r\n");
             }
             else
             {
-                builder.Append("indisponível\n");
+                builder.Append("indisponível\r\n");
             }
             return builder.ToString();
         }

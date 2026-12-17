@@ -2,7 +2,7 @@
 
 namespace FixedIncomeManager.Commands
 {
-    public class FillDataBase : ICommand
+    public class FillDataBase : ICommand<string>
     {
         private readonly Manager _manager;
         private readonly AppDbContext _sqlite;
@@ -15,7 +15,9 @@ namespace FixedIncomeManager.Commands
         public string Name { get { return "fill-database"; } }
         public string Usage { get { return Name; } }
         public string Discription { get { return "Import csv to sqlite database."; } }
-        public async Task<string> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
+        public async Task<object> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
+            => await ExecuteTypedAsync(args, cancellationToken);
+        public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
         {
             DataSource sqlite = DataSource.Instance;
             sqlite.Drop();

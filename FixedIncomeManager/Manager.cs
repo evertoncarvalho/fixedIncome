@@ -16,8 +16,7 @@ namespace FixedIncomeManager
         public Manager(IBondsPersistency<FixedIncomeModel, RateModel> persistency)
         {
             InitLog();
-            persistency.SaveBonds(
-                new FixedIncomeManager.Persistence.SpreadsheetCsvParser().GetBonds());
+            persistency.SaveBonds(new SpreadsheetCsvParser().GetBonds());
             _persistency = persistency;
             _fixedIncome.AddRange(_persistency.GetBonds());
             Initialize();
