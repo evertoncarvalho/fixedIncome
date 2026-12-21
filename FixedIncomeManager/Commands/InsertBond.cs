@@ -38,15 +38,7 @@ namespace FixedIncomeManager.Commands
             {
                 //add and save
                 DataSource sqlite = DataSource.Instance;
-                sqlite.Insert(bond.Name,
-                    bond.Capital,
-                    bond.Hiring,
-                    bond.Broker,
-                    bond.Remuneration,
-                    bond.Indexer,
-                    bond.RateType,
-                    bond.Type,
-                    bond.Expiration);
+                sqlite.Insert(bond);
                 uint count = 0;
                 foreach (var item in sqlite.GetBonds())
                 {
@@ -88,7 +80,7 @@ namespace FixedIncomeManager.Commands
             string broker = args[3];
             okCheck[args[4]] = double.TryParse(args[4], out double remuneration);
             okCheck[args[5]] = Enum.TryParse(args[5], true, out FixedIncomeIndexer indexer);
-            okCheck[args[6]] = Enum.TryParse(args[6], true, out FixedIncomeRateType rateType);
+            okCheck[args[6]] = Helpers.FinancialEnumParsers.ParseRateType(args[6], out FixedIncomeRateType rateType);
             okCheck[args[7]] = Enum.TryParse(args[7], true, out FixedIncomeType type);
             okCheck[args[8]] = DateTime.TryParse(args[8], out DateTime expiration);
             invalidArgs = okCheck.Where(pair => !pair.Value).Select(pair => pair.Key).ToList();
