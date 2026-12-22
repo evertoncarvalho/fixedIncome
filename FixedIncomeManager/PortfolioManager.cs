@@ -54,8 +54,7 @@ public class PortfolioManager
         double remuneration,
         double lastBondValue,
         AssetType type,
-        AssetRateType rateType,
-        AssetIndex indexer,
+        AssetIndex index,
         DateTime hiring,
         DateTime expiration)
     {
@@ -66,8 +65,7 @@ public class PortfolioManager
                         lastBondValue,
                         remuneration,
                         type,
-                        rateType,
-                        indexer,
+                        index,
                         hiring,
                         expiration));
     }
@@ -150,7 +148,7 @@ public class PortfolioManager
         foreach (AssetModel item in _fixedIncome)
         {
             item.UpdateBondsValueProjections(
-                item.Indexer == AssetIndex.INFLATION_LINKED
+                item.Index == AssetIndex.INFLATION_LINKED
                     ? ipca12
                     : cdi,
                 holidays,

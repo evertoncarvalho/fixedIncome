@@ -47,7 +47,7 @@ namespace FixedIncomeManager.Commands
                         item.BondValueAtExpiration.ToString("C"),
                         item.Expiration.ToString("dd/MM/yy"),
                         item.Type,
-                        item.Indexer == FixedIncomeManager.Models.AssetIndex.LINKED ? "CDI+" : item.Indexer,
+                        item.Index == FixedIncomeManager.Models.AssetIndex.LINKED ? "CDI+" : item.Index,
                         item.Name);
                 }
             }
@@ -66,7 +66,7 @@ namespace FixedIncomeManager.Commands
         private AssetModel? GetBondFromInput(string[] args, out IEnumerable<string> invalidArgs)
         {
             /*
-             insert-bond bancoC6 60000 10/12/26 genial 115 cdi floating_rate cdb 10/12/29
+             insert-bond bancoC6 60000 10/12/26 genial 115 cdi floating cdb 10/12/29
             */
             Dictionary<string, bool> okCheck = args.ToDictionary(key => key, value => false);
             okCheck[args[0]] = !string.IsNullOrEmpty(args[0]);
@@ -76,9 +76,8 @@ namespace FixedIncomeManager.Commands
             okCheck[args[3]] = !string.IsNullOrEmpty(args[3]);
             string broker = args[3];
             okCheck[args[4]] = double.TryParse(args[4], out double remuneration);
-            okCheck[args[5]] = Enum.TryParse(args[5], true, out AssetIndex indexer);
-            AssetRateType rateType = Helpers.FinancialEnumParsers.ParseRateType(args[6]);
-            okCheck[args[6]] = rateType != AssetRateType.UNKNOWN;
+            AssetIndex index = Helpers.FinancialEnumParsers.ParseIndex(args[5], args[6]);
+            okCheck[args[5]] = okCheck[args[6]] = index != AssetIndex.UNKNOWN;
             okCheck[args[7]] = Enum.TryParse(args[7], true, out AssetType type);
             okCheck[args[8]] = DateTime.TryParse(args[8], out DateTime expiration);
             invalidArgs = okCheck.Where(pair => !pair.Value).Select(pair => pair.Key).ToList();
@@ -86,8 +85,7 @@ namespace FixedIncomeManager.Commands
             {
                 return null;
             }
-            return new AssetModel(name, capital, hiring, broker, remuneration,
-                indexer, rateType, type, expiration);
+            return new AssetModel(name, capital, hiring, broker, remuneration, index, type, expiration);
         }
     }
 }

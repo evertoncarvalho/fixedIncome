@@ -5,41 +5,22 @@ namespace FixedIncomeManager.Models;
 public enum AssetIndex
     : short
 {
-    // Certificado de Depósito Interbancário
-    CDI,
-    LINKED, // (CDI+) same as above but it contains a fixed rate part
-    // Índice nacional de Preços ao Consumidor Amplo (12 meses)
-    INFLATION_LINKED,
-    FIXED,
-    FLOATING // replace CDI
-}
-
-public enum AssetRateType
-    : short
-{
-    //pré
-    FIXED,
-    //pós
-    FLOATING,
-    // Unknown
-    UNKNOWN
+    UNKNOWN,
+    LINKED, // Has a fixed rate part plus floating with CDI (Certificado de Depósito Bancário)
+    INFLATION_LINKED, // Same as above but floating with inflation rate (IPCA - Índice nacional de Preços ao Consumidor Amplo (12 meses))
+    FIXED, // (Pré fixado)
+    FLOATING // (Pós fixado)
 }
 
 public enum AssetType
     : short
 {
-    // Letra de Câmbio
-    LC,
-    // Letra de Crédito de Agronegócio
-    LCA,
-    // Letra de Crédito Imobiliário
-    LCI,
-    // Certificado de Depósito Bancário
-    CDB,
-    // Certificado de Recebíveis de Agronegócio (Não garantido pelo FGC - Fundo Garantidor de Crédito)
-    CRA,
-    // Certificado de Recebívies Imobiliário (Não garantido pelo FGC - Fundo Garantidor de Crédito) 
-    CRI
+    LC, // Letra de Câmbio
+    LCA, // Letra de Crédito de Agronegócio
+    LCI, // Letra de Crédito Imobiliário
+    CDB, // Certificado de Depósito Bancário
+    CRA, // Certificado de Recebíveis de Agronegócio (Não garantido pelo FGC - Fundo Garantidor de Crédito)
+    CRI // Certificado de Recebívies Imobiliário (Não garantido pelo FGC - Fundo Garantidor de Crédito)
 }
 
 public class AssetModel
@@ -74,13 +55,9 @@ public class AssetModel
     /// </summary>
     public AssetType Type { get; protected set; }
     /// <summary>
-    /// Indicates when the remuneration can float.
-    /// </summary>
-    public AssetRateType RateType { get; private set; }
-    /// <summary>
     /// Rate used for bonds remuneration
     /// </summary>
-    public AssetIndex Indexer { get; private set; }
+    public AssetIndex Index { get; private set; }
     /// <summary>
     /// Hiring date
     /// </summary>
@@ -155,11 +132,10 @@ public class AssetModel
         DateTime hiring,
         string broker,
         double remuneration,
-        AssetIndex indexer,
-        AssetRateType rateType,
+        AssetIndex index,
         AssetType type,
         DateTime expiration)
-        : this(name, broker, capital, 0, remuneration, type, rateType, indexer, hiring, expiration)
+        : this(name, broker, capital, 0, remuneration, type, index, hiring, expiration)
     {
         //NOOP
     }
@@ -170,8 +146,7 @@ public class AssetModel
         double lastBondValue,
         double remuneration,
         AssetType type,
-        AssetRateType rateType,
-        AssetIndex indexer,
+        AssetIndex index,
         DateTime hiring,
         DateTime expiration)
     {
@@ -181,13 +156,12 @@ public class AssetModel
         LastBondValue = lastBondValue;
         Remuneration = remuneration;
         Type = type;
-        RateType = rateType;
-        Indexer = indexer;
+        Index = index;
         Hiring = hiring;
         Expiration = expiration;
-        _calculator = indexer == AssetIndex.CDI
-            ? new ProportionalCalculator()
-            : new FixedRateCalculator();
+        _calculator = index == AssetIndex.FIXED
+            ? new FixedRateCalculator()
+            : new ProportionalCalculator();
     }
 
     public double GetDailyFloatingRateRemuneration(double indexerValue)
@@ -205,15 +179,15 @@ public class AssetModel
         List<DateTime> holidays,
         bool setLastUpdateDate)
     {
-        if (RateType == AssetRateType.FIXED)
+        if (Index == AssetIndex.FIXED)
         {
-            PreFixedProjection(
+            FixedProjection(
                 rateData,
                 holidays);
         }
         else
         {
-            PostFixedProjection(
+            FloatingProjection(
                 rateData,
                 holidays,
                 setLastUpdateDate);
@@ -227,7 +201,7 @@ public class AssetModel
         }
     }
 
-    public void PostFixedProjection(
+    public void FloatingProjection(
         RateModel rateData,
         List<DateTime> holidays,
         bool setLastUpdateDate)
@@ -245,24 +219,24 @@ public class AssetModel
             today,
             holidays,
             rateData,
-            AssetRateType.FLOATING);
+            AssetIndex.FLOATING);
         BondValueAtExpiration = GetFutureValue(
             LastBondValue,
             LastBondValueUpdate,
             Expiration,
             holidays,
             rateData,
-            AssetRateType.FLOATING);
+            AssetIndex.FLOATING);
         NetBondValueAtExpiration = GetFutureValue(
             CurrentBondValue,
             today,
             Expiration,
             holidays,
             rateData,
-            AssetRateType.FLOATING);
+            AssetIndex.FLOATING);
     }
 
-    public void PreFixedProjection(
+    public void FixedProjection(
         RateModel rateData,
         List<DateTime> holidays)
     {
@@ -276,14 +250,14 @@ public class AssetModel
             DateTime.Today,
             holidays,
             rateData,
-            AssetRateType.FIXED);
+            AssetIndex.FIXED);
         BondValueAtExpiration = GetFutureValue(
             Capital,
             Hiring,
             Expiration,
             holidays,
             rateData,
-            AssetRateType.FIXED);
+            AssetIndex.FIXED);
         //TODO corrigir
         NetBondValueAtExpiration = GetFutureValue(
             Capital,
@@ -291,7 +265,7 @@ public class AssetModel
             Expiration,
             holidays,
             rateData,
-            AssetRateType.FIXED);
+            AssetIndex.FIXED);
     }
 
     public double GetFutureValue(
@@ -300,13 +274,13 @@ public class AssetModel
         DateTime end,
         List<DateTime> holidays,
         RateModel rateData,
-        AssetRateType rateType)
+        AssetIndex index)
     {
         return initialValue *
             Math.Pow(
-                rateType == AssetRateType.FLOATING
-                    ? GetDailyFloatingRateRemuneration(rateData.Rate)
-                    : GetDailyFixedRateRemuneration(),
+                index == AssetIndex.FIXED
+                    ? GetDailyFixedRateRemuneration()
+                    : GetDailyFloatingRateRemuneration(rateData.Rate),
                 GetWorkingDaysBetween(
                     begin,
                     end,

@@ -55,11 +55,9 @@ namespace FixedIncomeManager.Persistence
         }
 
         public void Insert(string name, double capital, DateTime hiring, string broker,
-            double remuneration, AssetIndex indexer, AssetRateType rateType,
-            AssetType type, DateTime expiration)
+            double remuneration, AssetIndex index, AssetType type, DateTime expiration)
         {
-            Insert(new AssetModel(name, capital, hiring, broker, remuneration,
-                indexer, rateType, type, expiration));
+            Insert(new AssetModel(name, capital, hiring, broker, remuneration, index, type, expiration));
         }
         public void Insert(AssetModel bond)
         {

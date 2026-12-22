@@ -71,8 +71,7 @@ namespace FixedIncomeManager.Commands
                 double.Parse(parts[2], System.Globalization.NumberStyles.Currency),
                 double.Parse(parts[5].Trim('%')),
                 FinancialEnumParsers.ParseBondType(parts[8]),
-                FinancialEnumParsers.ParseRateType(parts[7]),
-                FinancialEnumParsers.ParseIndexer(parts[6]),
+                FinancialEnumParsers.ParseIndex(parts[6], parts[7]),
                 DateTime.Parse(parts[3]),
                 DateTime.Parse(parts[18]));
             if (lastBondValueUpdate != null)

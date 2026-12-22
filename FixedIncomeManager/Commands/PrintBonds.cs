@@ -28,9 +28,9 @@ namespace FixedIncomeManager.Commands
                     item.BondValueAtExpiration.ToString("C"),
                     item.Expiration.ToString("dd/MM/yy"),
                     item.Type,
-                    item.Indexer == Models.AssetIndex.LINKED
+                    item.Index == Models.AssetIndex.LINKED
                         ? "CDI+"
-                        : item.Indexer,
+                        : item.Index,
                     item.Name);
             }
             return stringBuilder.ToString();
