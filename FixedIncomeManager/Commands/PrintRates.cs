@@ -19,18 +19,18 @@ namespace FixedIncomeManager.Commands
             StringBuilder builder = new StringBuilder("cdi ");
             string unnavailable = "indisponível\r\n";
             
-            if (PortifolioManager.Instance.CDIRate != null)
+            if (PortfolioManager.Instance.CDIRate != null)
             {
-                builder.Append($"{PortifolioManager.Instance.CDIRate.Rate}\r\n");
+                builder.Append($"{PortfolioManager.Instance.CDIRate.Rate}\r\n");
             }
             else
             {
                 builder.Append(unnavailable);
             }
             builder.Append("ipca ");
-            if (PortifolioManager.Instance.IPCA12Rate != null)
+            if (PortfolioManager.Instance.IPCA12Rate != null)
             {
-                builder.Append($"{PortifolioManager.Instance.IPCA12Rate.Rate}\r\n");
+                builder.Append($"{PortfolioManager.Instance.IPCA12Rate.Rate}\r\n");
             }
             else
             {

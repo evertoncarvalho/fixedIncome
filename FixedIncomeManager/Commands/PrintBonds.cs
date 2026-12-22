@@ -11,14 +11,14 @@ namespace FixedIncomeManager.Commands
         public bool Available { get { return true; } }
         public string Name { get { return "list-bonds"; } }
         public string Usage { get { return Name; } }
-        public string Discription { get { return "Show the list of all available bonds in the portifolio."; } }
+        public string Discription { get { return "Show the list of all available bonds in the portfolio."; } }
         public async Task<object> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
             => await ExecuteTypedAsync(args, cancellationToken); 
         public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
         {
             int count = 0;
             StringBuilder stringBuilder = new StringBuilder();
-            foreach (var item in PortifolioManager.Instance.GetBonds())
+            foreach (var item in PortfolioManager.Instance.GetBonds())
             {
                 stringBuilder.AppendFormat("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\r\n",
                     ++count,

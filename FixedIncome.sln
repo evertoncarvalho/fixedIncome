@@ -1,13 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.12.12412.261 stable
+VisualStudioVersion = 18.12.12412.261
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FixedIncome", "FixedIncome\FixedIncome.csproj", "{59C12FAB-E763-4EA5-814A-E85F1130574A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaxRequesterTest", "TaxRequesterTest\TaxRequesterTest.csproj", "{7130D807-6080-45DA-A6C1-8E1F94D76836}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RateRequesterTest", "RateRequesterTest\RateRequesterTest.csproj", "{7130D807-6080-45DA-A6C1-8E1F94D76836}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaxRequester", "TaxRequester\TaxRequester.csproj", "{384B63B2-245E-412C-9807-2AFF4EF8E6BA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RateRequester", "RateRequester\RateRequester.csproj", "{384B63B2-245E-412C-9807-2AFF4EF8E6BA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FixedIncomeManager", "FixedIncomeManager\FixedIncomeManager.csproj", "{2C53AE72-187B-47DB-990B-0B29DC3F8F6C}"
 EndProject

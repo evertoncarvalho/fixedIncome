@@ -20,7 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FixedIncomeManager\FixedIncomeManager.csproj" />
-    <ProjectReference Include="..\TaxRequester\TaxRequester.csproj" />
+    <ProjectReference Include="..\RateRequester\RateRequester.csproj" />
   </ItemGroup>
 
 </Project>

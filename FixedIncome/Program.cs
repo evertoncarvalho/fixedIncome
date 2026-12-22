@@ -11,7 +11,7 @@ namespace FixedIncome
             CreatePersistencyDirectory();
             Log.Information("start");
             var commands = GetCommands();
-            Loop(PortifolioManager.Instance, commands);
+            Loop(PortfolioManager.Instance, commands);
         }
         static Dictionary<string, ICommandBase> GetCommands()
         {
@@ -27,7 +27,7 @@ namespace FixedIncome
 
             return commands;
         }
-        static void Loop(PortifolioManager manager, Dictionary<string, ICommandBase> commands)
+        static void Loop(PortfolioManager manager, Dictionary<string, ICommandBase> commands)
         {
             while(true)
             {

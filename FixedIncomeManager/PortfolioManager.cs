@@ -1,27 +1,27 @@
 ﻿using FixedIncomeManager.Models;
 using FixedIncomeManager.Persistence;
 using Serilog;
-using TaxRequester;
+using RateRequester;
 
 using Holidays = System.Collections.Generic.List<System.DateTime>;
 
 namespace FixedIncomeManager;
 
-public class PortifolioManager
+public class PortfolioManager
 {
     private List<FixedIncomeModel> _fixedIncome = new List<FixedIncomeModel>();
     public RateModel CDIRate { get; private set; } = new RateModel(RateType.CDI);
     public RateModel IPCA12Rate { get; private set; } = new RateModel(RateType.IPCA12);
-    private static readonly Lazy<PortifolioManager> _lazy = new Lazy<PortifolioManager>(() => new PortifolioManager());
-    public static PortifolioManager Instance = _lazy.Value;
-    private PortifolioManager()
+    private static readonly Lazy<PortfolioManager> _lazy = new Lazy<PortfolioManager>(() => new PortfolioManager());
+    public static PortfolioManager Instance = _lazy.Value;
+    private PortfolioManager()
     {
         InitLog();
         using (var sqlite = new AppDbContext())
         {
             sqlite.Database.EnsureCreated(); //TODO use Migrate instead
         }
-        UpdatePortifolioValues();
+        UpdatePortfolioValues();
     }
     public List<FixedIncomeModel> GetBonds()
     {
@@ -94,7 +94,7 @@ public class PortifolioManager
     public void Save()
     {
     }
-    protected void UpdatePortifolioValues()
+    protected void UpdatePortfolioValues()
     {
         Holidays holidays = GetHolidays();
         GetCurrentRates();

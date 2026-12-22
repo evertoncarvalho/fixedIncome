@@ -21,7 +21,7 @@ namespace FixedIncomeManager.Commands
             string csvFilePath = args[0];
             List<FixedIncomeModel> fromCSV = GetBonds(csvFilePath);
             Log.Information($"GetBonds from csv {fromCSV.Count}");
-            string result = PortifolioManager.Instance.FillDatabase(fromCSV);
+            string result = PortfolioManager.Instance.FillDatabase(fromCSV);
             if(!string.IsNullOrEmpty(result))
             {
                 return result;

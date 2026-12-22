@@ -8,7 +8,7 @@ builder.Host.UseWindowsService(options =>
 {
     options.ServiceName = "FixedIncomeService";
 });
-builder.Services.AddSingleton(manager => FixedIncomeManager.PortifolioManager.Instance);
+builder.Services.AddSingleton(manager => FixedIncomeManager.PortfolioManager.Instance);
 builder.Services.AddSingleton<CommandsService>();
 builder.WebHost.ConfigureKestrel(options =>
 {

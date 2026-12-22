@@ -1,10 +1,10 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using TaxRequester;
+using RateRequester;
 
 namespace TaxRequesterTest.TaxRequester
 {
     [TestClass]
-    public class TaxRequestTest
+    public class RateRequestTest
         : Requester
     {
         private const string _cdiDataAsJson = "{\"conteudo\":[{\"DataReuniaoCopom\":\"2026-11-04T03:00:00Z\",\"Vies\""
