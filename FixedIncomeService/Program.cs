@@ -1,6 +1,4 @@
 using Endpoints;
-using FixedIncomeManager.Models;
-using FixedIncomeManager.Persistence;
 using FixedIncomeService.Handlers;
 using FixedIncomeService.Services;
 using Microsoft.AspNetCore.Connections;
@@ -10,8 +8,7 @@ builder.Host.UseWindowsService(options =>
 {
     options.ServiceName = "FixedIncomeService";
 });
-builder.Services.AddSingleton<IBondsPersistency<FixedIncomeModel, RateModel>>(new JsonPersistencyController()); //TODO remover quando for feita a carga no sqlite
-builder.Services.AddSingleton<FixedIncomeManager.Manager>();
+builder.Services.AddSingleton(manager => FixedIncomeManager.PortifolioManager.Instance);
 builder.Services.AddSingleton<CommandsService>();
 builder.WebHost.ConfigureKestrel(options =>
 {

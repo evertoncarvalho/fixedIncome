@@ -9,28 +9,25 @@ namespace FixedIncome
         static void Main(string[] args)
         {
             CreatePersistencyDirectory();
-            var persistency = new FixedIncomeManager.Persistence.JsonPersistencyController();
-            Manager manager = new Manager(persistency);
             Log.Information("start");
-            var commands = GetCommands(manager);
-            Loop(manager, commands);
-            manager.Save();
+            var commands = GetCommands();
+            Loop(PortifolioManager.Instance, commands);
         }
-        static Dictionary<string, ICommandBase> GetCommands(Manager manager)
+        static Dictionary<string, ICommandBase> GetCommands()
         {
             Dictionary<string, ICommandBase> commands
                 = new Dictionary<string, ICommandBase>(StringComparer.OrdinalIgnoreCase);
             void Register(ICommandBase command) => commands[command.Name] = command;
-            Register(new PrintRates(manager));
-            Register(new PrintBonds(manager));
-            Register(new PrintSummary(manager));
-            Register(new InsertBond(manager));
-            Register(new FillDataBase(manager));
+            Register(new PrintRates());
+            Register(new PrintBonds());
+            Register(new PrintSummary());
+            Register(new InsertBond());
+            Register(new FillDataBase());
             Register(new Help(commands.Values));
 
             return commands;
         }
-        static void Loop(Manager manager, Dictionary<string, ICommandBase> commands)
+        static void Loop(PortifolioManager manager, Dictionary<string, ICommandBase> commands)
         {
             while(true)
             {

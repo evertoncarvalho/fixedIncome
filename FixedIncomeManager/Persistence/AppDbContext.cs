@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FixedIncomeManager.Persistence
 {
-    public class AppDbContext : DbContext
+    internal class AppDbContext : DbContext
     {
         public DbSet<FixedIncomeModel> Bonds { get; set; }
         public DbSet<RateModel> FinancialRates { get; set; }

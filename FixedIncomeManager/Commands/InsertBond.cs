@@ -5,12 +5,9 @@ namespace FixedIncomeManager.Commands
 {
     public class InsertBond : ICommand<string>
     {
-        private readonly Manager _manager;
-        private readonly AppDbContext _sqlite;
-        public InsertBond(Manager manager)
+        public InsertBond()
         {
-            _manager = manager;
-            _sqlite = new AppDbContext();
+            //NOOP
         }
         public bool Available { get { return true; } }
         public string Name { get { return "insert-bond"; } }
@@ -80,7 +77,8 @@ namespace FixedIncomeManager.Commands
             string broker = args[3];
             okCheck[args[4]] = double.TryParse(args[4], out double remuneration);
             okCheck[args[5]] = Enum.TryParse(args[5], true, out FixedIncomeIndexer indexer);
-            okCheck[args[6]] = Helpers.FinancialEnumParsers.ParseRateType(args[6], out FixedIncomeRateType rateType);
+            FixedIncomeRateType rateType = Helpers.FinancialEnumParsers.ParseRateType(args[6]);
+            okCheck[args[6]] = rateType != FixedIncomeRateType.UNKNOWN;
             okCheck[args[7]] = Enum.TryParse(args[7], true, out FixedIncomeType type);
             okCheck[args[8]] = DateTime.TryParse(args[8], out DateTime expiration);
             invalidArgs = okCheck.Where(pair => !pair.Value).Select(pair => pair.Key).ToList();

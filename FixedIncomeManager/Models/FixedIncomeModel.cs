@@ -18,7 +18,9 @@ namespace FixedIncomeManager.Models
         //pré
         FIXED_RATE,
         //pós
-        FLOATING_RATE
+        FLOATING_RATE,
+        // Unknown
+        UNKNOWN
     }
 
     public enum FixedIncomeType

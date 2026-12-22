@@ -4,10 +4,9 @@ namespace FixedIncomeManager.Commands
 {
     public class PrintRates : ICommand<string>
     {
-        private readonly Manager _manager;
-        public PrintRates(Manager manager)
+        public PrintRates()
         {
-            _manager = manager;
+            //NOOP
         }
         public bool Available { get { return true; } }
         public string Name { get { return "show-rates"; } }
@@ -19,18 +18,19 @@ namespace FixedIncomeManager.Commands
         {
             StringBuilder builder = new StringBuilder("cdi ");
             string unnavailable = "indisponível\r\n";
-            if (_manager.CDIRate != null)
+            
+            if (PortifolioManager.Instance.CDIRate != null)
             {
-                builder.Append($"{_manager.CDIRate.Rate}\r\n");
+                builder.Append($"{PortifolioManager.Instance.CDIRate.Rate}\r\n");
             }
             else
             {
                 builder.Append(unnavailable);
             }
             builder.Append("ipca ");
-            if (_manager.IPCA12Rate != null)
+            if (PortifolioManager.Instance.IPCA12Rate != null)
             {
-                builder.Append($"{_manager.IPCA12Rate.Rate}\r\n");
+                builder.Append($"{PortifolioManager.Instance.IPCA12Rate.Rate}\r\n");
             }
             else
             {

@@ -6,12 +6,11 @@ namespace FixedIncomeManager.Helpers
 {
     public static class FinancialEnumParsers
     {
-        public static bool ParseRateType(string input, out FixedIncomeRateType rateType)
+        public static FixedIncomeRateType ParseRateType(string input)
         {
-            rateType = default;
             if(string.IsNullOrEmpty(input))
             {
-                return false;
+                return default;
             }
             string cleanInput = RemoveDiacritcs(input.Trim().ToLowerInvariant());
             switch (cleanInput)
@@ -19,16 +18,40 @@ namespace FixedIncomeManager.Helpers
                 case "pre":
                 case "prefixado":
                 case "fixed":
-                    rateType = FixedIncomeRateType.FIXED_RATE;
-                    return true;
+                    return FixedIncomeRateType.FIXED_RATE;
                 case "pos":
                 case "posfixado":
                 case "floating":
-                    rateType = FixedIncomeRateType.FLOATING_RATE;
-                    return true;
+                    return FixedIncomeRateType.FLOATING_RATE;
                 default:
-                    return false;
+                    return FixedIncomeRateType.UNKNOWN;
             }
+        }
+        public static FixedIncomeIndexer ParseIndexer(string input)
+        {
+            if (string.IsNullOrEmpty(input))
+            {
+                return default;
+            }
+            switch (input.ToLower())
+            {
+                case "ipca":
+                    return FixedIncomeIndexer.IPCA;
+                case "cdi":
+                    return FixedIncomeIndexer.CDI;
+                case "cdi+":
+                    return FixedIncomeIndexer.CDI_PLUS;
+                default:
+                    return default;
+            }
+        }
+        public static FixedIncomeType ParseBondType(string input)
+        {
+            if (string.IsNullOrEmpty(input))
+            {
+                return default;
+            }
+            return (FixedIncomeType)Enum.Parse(typeof(FixedIncomeType), input);
         }
         private static string RemoveDiacritcs(string rawInput)
         {

@@ -4,10 +4,9 @@ namespace FixedIncomeManager.Commands
 {
     public class PrintBonds : ICommand<string>
     {
-        private readonly Manager _manager;
-        public PrintBonds(Manager manager)
+        public PrintBonds()
         {
-            _manager = manager;
+            //NOOP
         }
         public bool Available { get { return true; } }
         public string Name { get { return "list-bonds"; } }
@@ -19,7 +18,7 @@ namespace FixedIncomeManager.Commands
         {
             int count = 0;
             StringBuilder stringBuilder = new StringBuilder();
-            foreach (var item in _manager.Get())
+            foreach (var item in PortifolioManager.Instance.GetBonds())
             {
                 stringBuilder.AppendFormat("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\r\n",
                     ++count,
