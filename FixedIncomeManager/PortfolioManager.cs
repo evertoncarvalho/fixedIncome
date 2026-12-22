@@ -9,7 +9,7 @@ namespace FixedIncomeManager;
 
 public class PortfolioManager
 {
-    private List<FixedIncomeModel> _fixedIncome = new List<FixedIncomeModel>();
+    private List<AssetModel> _fixedIncome = new List<AssetModel>();
     public RateModel CDIRate { get; private set; } = new RateModel(RateType.CDI);
     public RateModel IPCA12Rate { get; private set; } = new RateModel(RateType.IPCA12);
     private static readonly Lazy<PortfolioManager> _lazy = new Lazy<PortfolioManager>(() => new PortfolioManager());
@@ -23,12 +23,12 @@ public class PortfolioManager
         }
         UpdatePortfolioValues();
     }
-    public List<FixedIncomeModel> GetBonds()
+    public List<AssetModel> GetBonds()
     {
         using var sqlite = new AppDbContext();
         return sqlite.Bonds.ToList();
     }
-    internal string FillDatabase(List<FixedIncomeModel> fromCSV)
+    internal string FillDatabase(List<AssetModel> fromCSV)
     {
         using var sqlite = new AppDbContext();
         string errorMessage = string.Empty;
@@ -53,13 +53,13 @@ public class PortfolioManager
         double capital,
         double remuneration,
         double lastBondValue,
-        FixedIncomeType type,
-        FixedIncomeRateType rateType,
-        FixedIncomeIndexer indexer,
+        AssetType type,
+        AssetRateType rateType,
+        AssetIndex indexer,
         DateTime hiring,
         DateTime expiration)
     {
-        return Add(new FixedIncomeModel(
+        return Add(new AssetModel(
                         name,
                         broker,
                         capital,
@@ -71,19 +71,19 @@ public class PortfolioManager
                         hiring,
                         expiration));
     }
-    private bool Add(FixedIncomeModel fixedIncomeData)
+    private bool Add(AssetModel fixedIncomeData)
     {
         _fixedIncome.Add(fixedIncomeData);
         return true;
     }
-    public List<FixedIncomeModel> Get()
+    public List<AssetModel> Get()
     {
         return _fixedIncome;
     }
-    public FixedIncomeSummaryData GetSummary()
+    public PortfolioSummaryData GetSummary()
     {
-        FixedIncomeSummaryData data = new FixedIncomeSummaryData();
-        foreach (FixedIncomeModel item in _fixedIncome)
+        PortfolioSummaryData data = new PortfolioSummaryData();
+        foreach (AssetModel item in _fixedIncome)
         {
             data.Capital += item.Capital;
             data.CurrentValue += item.CurrentBondValue;
@@ -147,10 +147,10 @@ public class PortfolioManager
     private void UpdateBondsProjections(
         RateModel cdi, RateModel ipca12, Holidays holidays, bool setLastUpdateDate = false)
     {
-        foreach (FixedIncomeModel item in _fixedIncome)
+        foreach (AssetModel item in _fixedIncome)
         {
             item.UpdateBondsValueProjections(
-                item.Indexer == FixedIncomeIndexer.IPCA
+                item.Indexer == AssetIndex.INFLATION_LINKED
                     ? ipca12
                     : cdi,
                 holidays,

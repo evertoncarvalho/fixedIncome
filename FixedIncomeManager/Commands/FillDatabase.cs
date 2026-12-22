@@ -19,7 +19,7 @@ namespace FixedIncomeManager.Commands
         public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
         {
             string csvFilePath = args[0];
-            List<FixedIncomeModel> fromCSV = GetBonds(csvFilePath);
+            List<AssetModel> fromCSV = GetBonds(csvFilePath);
             Log.Information($"GetBonds from csv {fromCSV.Count}");
             string result = PortfolioManager.Instance.FillDatabase(fromCSV);
             if(!string.IsNullOrEmpty(result))
@@ -28,9 +28,9 @@ namespace FixedIncomeManager.Commands
             }
             return "ok";
         }
-        protected List<FixedIncomeModel> GetBonds(string csvFilePath)
+        protected List<AssetModel> GetBonds(string csvFilePath)
         {
-            List<FixedIncomeModel> items = new(0);
+            List<AssetModel> items = new(0);
             if (!File.Exists(csvFilePath)
                 || new FileInfo(csvFilePath).Length == 0)
             {
@@ -55,7 +55,7 @@ namespace FixedIncomeManager.Commands
             }
             return items;
         }
-        protected FixedIncomeModel? CSVToBond(string csv, DateTime? lastBondValueUpdate = null)
+        protected AssetModel? CSVToBond(string csv, DateTime? lastBondValueUpdate = null)
         {
             char separator = ';';
             if (csv.IndexOf(separator) == 0)
@@ -64,7 +64,7 @@ namespace FixedIncomeManager.Commands
             }
 
             string[] parts = csv.Split(separator);
-            FixedIncomeModel fixedIncome = new FixedIncomeModel(
+            AssetModel fixedIncome = new AssetModel(
                 parts[0],
                 parts[4],
                 double.Parse(parts[1], System.Globalization.NumberStyles.Currency),

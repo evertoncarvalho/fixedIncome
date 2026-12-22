@@ -30,7 +30,7 @@ namespace FixedIncomeManager.Commands
         public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
         {
             string ret = "ok";
-            FixedIncomeModel? bond = GetBondFromInput(args, out IEnumerable<string> invalidInputs);
+            AssetModel? bond = GetBondFromInput(args, out IEnumerable<string> invalidInputs);
             if (bond != null)
             {
                 //add and save
@@ -47,7 +47,7 @@ namespace FixedIncomeManager.Commands
                         item.BondValueAtExpiration.ToString("C"),
                         item.Expiration.ToString("dd/MM/yy"),
                         item.Type,
-                        item.Indexer == FixedIncomeManager.Models.FixedIncomeIndexer.CDI_PLUS ? "CDI+" : item.Indexer,
+                        item.Indexer == FixedIncomeManager.Models.AssetIndex.LINKED ? "CDI+" : item.Indexer,
                         item.Name);
                 }
             }
@@ -63,7 +63,7 @@ namespace FixedIncomeManager.Commands
         /// <param name="args">User input args</param>
         /// <param name="invalidArgs">List of invalid args if any exists.</param>
         /// <returns>Nullable FixedIncomeModel</returns>
-        private FixedIncomeModel? GetBondFromInput(string[] args, out IEnumerable<string> invalidArgs)
+        private AssetModel? GetBondFromInput(string[] args, out IEnumerable<string> invalidArgs)
         {
             /*
              insert-bond bancoC6 60000 10/12/26 genial 115 cdi floating_rate cdb 10/12/29
@@ -76,17 +76,17 @@ namespace FixedIncomeManager.Commands
             okCheck[args[3]] = !string.IsNullOrEmpty(args[3]);
             string broker = args[3];
             okCheck[args[4]] = double.TryParse(args[4], out double remuneration);
-            okCheck[args[5]] = Enum.TryParse(args[5], true, out FixedIncomeIndexer indexer);
-            FixedIncomeRateType rateType = Helpers.FinancialEnumParsers.ParseRateType(args[6]);
-            okCheck[args[6]] = rateType != FixedIncomeRateType.UNKNOWN;
-            okCheck[args[7]] = Enum.TryParse(args[7], true, out FixedIncomeType type);
+            okCheck[args[5]] = Enum.TryParse(args[5], true, out AssetIndex indexer);
+            AssetRateType rateType = Helpers.FinancialEnumParsers.ParseRateType(args[6]);
+            okCheck[args[6]] = rateType != AssetRateType.UNKNOWN;
+            okCheck[args[7]] = Enum.TryParse(args[7], true, out AssetType type);
             okCheck[args[8]] = DateTime.TryParse(args[8], out DateTime expiration);
             invalidArgs = okCheck.Where(pair => !pair.Value).Select(pair => pair.Key).ToList();
             if (invalidArgs.Any())
             {
                 return null;
             }
-            return new FixedIncomeModel(name, capital, hiring, broker, remuneration,
+            return new AssetModel(name, capital, hiring, broker, remuneration,
                 indexer, rateType, type, expiration);
         }
     }

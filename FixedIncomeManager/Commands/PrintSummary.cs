@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using FixedIncomeManager.Models;
+using System.Text;
 
 namespace FixedIncomeManager.Commands
 {
@@ -16,7 +17,7 @@ namespace FixedIncomeManager.Commands
             => await ExecuteTypedAsync(args, cancellationToken); 
         public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
         {
-            FixedIncomeSummaryData summary = PortfolioManager.Instance.GetSummary();
+            PortfolioSummaryData summary = PortfolioManager.Instance.GetSummary();
             StringBuilder builder = new StringBuilder();
             builder.AppendFormat("\nCapital:\t\t{0:C}\nCurrent Value:\t\t{1:C}\nAt Expiration:\t\t{2:C}\r\n",
                 summary.Capital,

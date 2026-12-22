@@ -2,28 +2,30 @@
 
 namespace FixedIncomeManager.Models;
 
-public enum FixedIncomeIndexer
+public enum AssetIndex
     : short
 {
     // Certificado de Depósito Interbancário
     CDI,
-    CDI_PLUS, // (CDI+) same as above but it contains a fixed rate part
+    LINKED, // (CDI+) same as above but it contains a fixed rate part
     // Índice nacional de Preços ao Consumidor Amplo (12 meses)
-    IPCA
+    INFLATION_LINKED,
+    FIXED,
+    FLOATING // replace CDI
 }
 
-public enum FixedIncomeRateType
+public enum AssetRateType
     : short
 {
     //pré
-    FIXED_RATE,
+    FIXED,
     //pós
-    FLOATING_RATE,
+    FLOATING,
     // Unknown
     UNKNOWN
 }
 
-public enum FixedIncomeType
+public enum AssetType
     : short
 {
     // Letra de Câmbio
@@ -40,7 +42,7 @@ public enum FixedIncomeType
     CRI
 }
 
-public class FixedIncomeModel
+public class AssetModel
 {
     /// <summary>
     /// Used for future values projections
@@ -70,15 +72,15 @@ public class FixedIncomeModel
     /// <summary>
     /// Flavor of the fixed income.
     /// </summary>
-    public FixedIncomeType Type { get; protected set; }
+    public AssetType Type { get; protected set; }
     /// <summary>
     /// Indicates when the remuneration can float.
     /// </summary>
-    public FixedIncomeRateType RateType { get; private set; }
+    public AssetRateType RateType { get; private set; }
     /// <summary>
     /// Rate used for bonds remuneration
     /// </summary>
-    public FixedIncomeIndexer Indexer { get; private set; }
+    public AssetIndex Indexer { get; private set; }
     /// <summary>
     /// Hiring date
     /// </summary>
@@ -124,8 +126,8 @@ public class FixedIncomeModel
     {
         get
         {
-            if (Type == FixedIncomeType.LCA
-                || Type == FixedIncomeType.LCI)
+            if (Type == AssetType.LCA
+                || Type == AssetType.LCI)
             {
                 return 0f;
             }
@@ -147,29 +149,29 @@ public class FixedIncomeModel
         }
     }
     [JsonConstructor]
-    public FixedIncomeModel(
+    public AssetModel(
         string name,
         double capital,
         DateTime hiring,
         string broker,
         double remuneration,
-        FixedIncomeIndexer indexer,
-        FixedIncomeRateType rateType,
-        FixedIncomeType type,
+        AssetIndex indexer,
+        AssetRateType rateType,
+        AssetType type,
         DateTime expiration)
         : this(name, broker, capital, 0, remuneration, type, rateType, indexer, hiring, expiration)
     {
         //NOOP
     }
-    public FixedIncomeModel(
+    public AssetModel(
         string name,
         string broker,
         double capital,
         double lastBondValue,
         double remuneration,
-        FixedIncomeType type,
-        FixedIncomeRateType rateType,
-        FixedIncomeIndexer indexer,
+        AssetType type,
+        AssetRateType rateType,
+        AssetIndex indexer,
         DateTime hiring,
         DateTime expiration)
     {
@@ -183,17 +185,17 @@ public class FixedIncomeModel
         Indexer = indexer;
         Hiring = hiring;
         Expiration = expiration;
-        _calculator = indexer == FixedIncomeIndexer.CDI
+        _calculator = indexer == AssetIndex.CDI
             ? new ProportionalCalculator()
             : new FixedRateCalculator();
     }
 
-    public double GetDailyPostTaxRemuneration(double indexerValue)
+    public double GetDailyFloatingRateRemuneration(double indexerValue)
     {
         return _calculator.GetDailyRate(Remuneration, indexerValue);
     }
 
-    public double GetDailyPreTaxRemuneration()
+    public double GetDailyFixedRateRemuneration()
     {
         return _calculator.GetDailyRate(Remuneration, 1d);
     }
@@ -203,7 +205,7 @@ public class FixedIncomeModel
         List<DateTime> holidays,
         bool setLastUpdateDate)
     {
-        if (RateType == FixedIncomeRateType.FIXED_RATE)
+        if (RateType == AssetRateType.FIXED)
         {
             PreFixedProjection(
                 rateData,
@@ -243,21 +245,21 @@ public class FixedIncomeModel
             today,
             holidays,
             rateData,
-            FixedIncomeRateType.FLOATING_RATE);
+            AssetRateType.FLOATING);
         BondValueAtExpiration = GetFutureValue(
             LastBondValue,
             LastBondValueUpdate,
             Expiration,
             holidays,
             rateData,
-            FixedIncomeRateType.FLOATING_RATE);
+            AssetRateType.FLOATING);
         NetBondValueAtExpiration = GetFutureValue(
             CurrentBondValue,
             today,
             Expiration,
             holidays,
             rateData,
-            FixedIncomeRateType.FLOATING_RATE);
+            AssetRateType.FLOATING);
     }
 
     public void PreFixedProjection(
@@ -274,14 +276,14 @@ public class FixedIncomeModel
             DateTime.Today,
             holidays,
             rateData,
-            FixedIncomeRateType.FIXED_RATE);
+            AssetRateType.FIXED);
         BondValueAtExpiration = GetFutureValue(
             Capital,
             Hiring,
             Expiration,
             holidays,
             rateData,
-            FixedIncomeRateType.FIXED_RATE);
+            AssetRateType.FIXED);
         //TODO corrigir
         NetBondValueAtExpiration = GetFutureValue(
             Capital,
@@ -289,7 +291,7 @@ public class FixedIncomeModel
             Expiration,
             holidays,
             rateData,
-            FixedIncomeRateType.FIXED_RATE);
+            AssetRateType.FIXED);
     }
 
     public double GetFutureValue(
@@ -298,13 +300,13 @@ public class FixedIncomeModel
         DateTime end,
         List<DateTime> holidays,
         RateModel rateData,
-        FixedIncomeRateType rateType)
+        AssetRateType rateType)
     {
         return initialValue *
             Math.Pow(
-                rateType == FixedIncomeRateType.FLOATING_RATE
-                    ? GetDailyPostTaxRemuneration(rateData.Rate)
-                    : GetDailyPreTaxRemuneration(),
+                rateType == AssetRateType.FLOATING
+                    ? GetDailyFloatingRateRemuneration(rateData.Rate)
+                    : GetDailyFixedRateRemuneration(),
                 GetWorkingDaysBetween(
                     begin,
                     end,

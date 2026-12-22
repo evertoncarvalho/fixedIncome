@@ -6,7 +6,7 @@ namespace FixedIncomeManager.Helpers
 {
     public static class FinancialEnumParsers
     {
-        public static FixedIncomeRateType ParseRateType(string input)
+        public static AssetRateType ParseRateType(string input)
         {
             if(string.IsNullOrEmpty(input))
             {
@@ -18,16 +18,16 @@ namespace FixedIncomeManager.Helpers
                 case "pre":
                 case "prefixado":
                 case "fixed":
-                    return FixedIncomeRateType.FIXED_RATE;
+                    return AssetRateType.FIXED;
                 case "pos":
                 case "posfixado":
                 case "floating":
-                    return FixedIncomeRateType.FLOATING_RATE;
+                    return AssetRateType.FLOATING;
                 default:
-                    return FixedIncomeRateType.UNKNOWN;
+                    return AssetRateType.UNKNOWN;
             }
         }
-        public static FixedIncomeIndexer ParseIndexer(string input)
+        public static AssetIndex ParseIndexer(string input)
         {
             if (string.IsNullOrEmpty(input))
             {
@@ -36,22 +36,22 @@ namespace FixedIncomeManager.Helpers
             switch (input.ToLower())
             {
                 case "ipca":
-                    return FixedIncomeIndexer.IPCA;
+                    return AssetIndex.INFLATION_LINKED;
                 case "cdi":
-                    return FixedIncomeIndexer.CDI;
+                    return AssetIndex.CDI;
                 case "cdi+":
-                    return FixedIncomeIndexer.CDI_PLUS;
+                    return AssetIndex.LINKED;
                 default:
                     return default;
             }
         }
-        public static FixedIncomeType ParseBondType(string input)
+        public static AssetType ParseBondType(string input)
         {
             if (string.IsNullOrEmpty(input))
             {
                 return default;
             }
-            return (FixedIncomeType)Enum.Parse(typeof(FixedIncomeType), input);
+            return (AssetType)Enum.Parse(typeof(AssetType), input);
         }
         private static string RemoveDiacritcs(string rawInput)
         {
@@ -66,10 +66,10 @@ namespace FixedIncomeManager.Helpers
             }
             return builder.ToString().Normalize(NormalizationForm.FormC);
         }
-        private static string EnumToPtBr(this FixedIncomeRateType rateType) => rateType switch
+        private static string EnumToPtBr(this AssetRateType rateType) => rateType switch
         {
-            FixedIncomeRateType.FIXED_RATE => "Pré",
-            FixedIncomeRateType.FLOATING_RATE => "Pós",
+            AssetRateType.FIXED => "Pré",
+            AssetRateType.FLOATING => "Pós",
             _ => rateType.ToString()
         };
     }

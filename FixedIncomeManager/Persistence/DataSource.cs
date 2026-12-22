@@ -49,25 +49,25 @@ namespace FixedIncomeManager.Persistence
             throw new NotImplementedException();
         }
 
-        public void FillBonds(List<FixedIncomeModel> fixedIncomeModels)
+        public void FillBonds(List<AssetModel> fixedIncomeModels)
         {
             throw new NotImplementedException();
         }
 
         public void Insert(string name, double capital, DateTime hiring, string broker,
-            double remuneration, FixedIncomeIndexer indexer, FixedIncomeRateType rateType,
-            FixedIncomeType type, DateTime expiration)
+            double remuneration, AssetIndex indexer, AssetRateType rateType,
+            AssetType type, DateTime expiration)
         {
-            Insert(new FixedIncomeModel(name, capital, hiring, broker, remuneration,
+            Insert(new AssetModel(name, capital, hiring, broker, remuneration,
                 indexer, rateType, type, expiration));
         }
-        public void Insert(FixedIncomeModel bond)
+        public void Insert(AssetModel bond)
         {
             using var sqlite = new AppDbContext();
             sqlite.Bonds.Add(bond);
             sqlite.SaveChanges();
         }
-        public IEnumerable<FixedIncomeModel> GetBonds()
+        public IEnumerable<AssetModel> GetBonds()
         {
             using var sqlite = new AppDbContext();
             return sqlite.Bonds.ToList();

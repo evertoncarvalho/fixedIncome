@@ -15,7 +15,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FixedIncomeManager\FixedIncomeManager.csproj" />
-    <ProjectReference Include="..\TaxRequester\TaxRequester.csproj" />
   </ItemGroup>
 	
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
