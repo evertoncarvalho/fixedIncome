@@ -29,7 +29,7 @@ public abstract class FixedIncomeCalculator
 /// <summary>
 /// Used for any bond calculated with it proportional index value (something like 115% CDI)
 /// </summary>
-public class ProportionalCalculator
+public class FloatingCalculator
     : FixedIncomeCalculator
 {
     public override double GetDailyRate(double remuneration, double indexerValue)
@@ -44,7 +44,7 @@ public class ProportionalCalculator
 /// <summary>
 /// Used for any bond calculated with fixed rate part plus some index value (something like IPCA+5% or CDI+2.5%
 /// </summary>
-public class FixedRateCalculator
+public class FixedCalculator
     : FixedIncomeCalculator
 {
     public override double GetDailyRate(double remuneration, double indexerValue)

@@ -1,74 +1,72 @@
 ﻿using FixedIncomeManager.Models;
 
-namespace FixedIncomeManager.Persistence
+namespace FixedIncomeManager.Persistence;
+public sealed class DataSource
 {
-    public sealed class DataSource
+    private static Lazy<DataSource> _lazy = new Lazy<DataSource>(() => new DataSource());
+    public static DataSource Instance = _lazy.Value;
+    private DataSource()
     {
-        private static Lazy<DataSource> _lazy = new Lazy<DataSource>(() => new DataSource());
-        public static DataSource Instance = _lazy.Value;
-        private DataSource()
+        using var sqlite = new AppDbContext();
+        sqlite.Database.EnsureCreated();
+    }
+    /*
+        using SeuProjeto.Models;
+        using SeuProjeto.Persistence;
+
+        using (var db = new AppDbContext())
         {
-            using var sqlite = new AppDbContext();
-            sqlite.Database.EnsureCreated();
-        }
-        /*
-            using SeuProjeto.Models;
-            using SeuProjeto.Persistence;
+           // Cria o arquivo banco.db e as tabelas se ainda não existirem
+           db.Database.Migrate();
 
-            using (var db = new AppDbContext())
-            {
-               // Cria o arquivo banco.db e as tabelas se ainda não existirem
-               db.Database.Migrate();
+           // SALVAR
+           var novoProduto = new Produto { Nome = "Teclado", Preco = 150.00m };
+           db.Produtos.Add(novoProduto);
+           db.SaveChanges();
 
-               // SALVAR
-               var novoProduto = new Produto { Nome = "Teclado", Preco = 150.00m };
-               db.Produtos.Add(novoProduto);
+           // LER
+           var todosProdutos = db.Produtos.ToList();
+
+           // ATUALIZAR
+           var item = db.Produtos.FirstOrDefault(p => p.Id == 1);
+           if (item != null)
+           {
+               item.Preco = 180.00m;
                db.SaveChanges();
+           }
 
-               // LER
-               var todosProdutos = db.Produtos.ToList();
+           // DELETAR
+           if (item != null)
+           {
+               db.Produtos.Remove(item);
+               db.SaveChanges();
+           }
+        }
+    */
+    public void Drop()
+    {
+        throw new NotImplementedException();
+    }
 
-               // ATUALIZAR
-               var item = db.Produtos.FirstOrDefault(p => p.Id == 1);
-               if (item != null)
-               {
-                   item.Preco = 180.00m;
-                   db.SaveChanges();
-               }
+    public void FillBonds(List<AssetModel> fixedIncomeModels)
+    {
+        throw new NotImplementedException();
+    }
 
-               // DELETAR
-               if (item != null)
-               {
-                   db.Produtos.Remove(item);
-                   db.SaveChanges();
-               }
-            }
-        */
-        public void Drop()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void FillBonds(List<AssetModel> fixedIncomeModels)
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Insert(string name, double capital, DateTime hiring, string broker,
-            double remuneration, AssetIndex index, AssetType type, DateTime expiration)
-        {
-            Insert(new AssetModel(name, capital, hiring, broker, remuneration, index, type, expiration));
-        }
-        public void Insert(AssetModel bond)
-        {
-            using var sqlite = new AppDbContext();
-            sqlite.Bonds.Add(bond);
-            sqlite.SaveChanges();
-        }
-        public IEnumerable<AssetModel> GetBonds()
-        {
-            using var sqlite = new AppDbContext();
-            return sqlite.Bonds.ToList();
-        }
+    public void Insert(string name, double capital, DateTime hiring, string broker,
+        double remuneration, AssetIndex index, AssetType type, DateTime expiration)
+    {
+        Insert(new AssetModel(name, capital, hiring, broker, remuneration, index, type, expiration));
+    }
+    public void Insert(AssetModel bond)
+    {
+        using var sqlite = new AppDbContext();
+        sqlite.Bonds.Add(bond);
+        sqlite.SaveChanges();
+    }
+    public IEnumerable<AssetModel> GetBonds()
+    {
+        using var sqlite = new AppDbContext();
+        return sqlite.Bonds.ToList();
     }
 }

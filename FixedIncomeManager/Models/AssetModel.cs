@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using FixedIncomeManager.Helpers;
+using Newtonsoft.Json;
 
 namespace FixedIncomeManager.Models;
 
@@ -160,8 +161,8 @@ public class AssetModel
         Hiring = hiring;
         Expiration = expiration;
         _calculator = index == AssetIndex.FIXED
-            ? new FixedRateCalculator()
-            : new ProportionalCalculator();
+            ? new FixedCalculator()
+            : new FloatingCalculator();
     }
 
     public double GetDailyFloatingRateRemuneration(double indexerValue)

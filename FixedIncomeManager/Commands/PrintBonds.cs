@@ -1,39 +1,37 @@
 ﻿using System.Text;
 
-namespace FixedIncomeManager.Commands
+namespace FixedIncomeManager.Commands;
+public class PrintBonds : ICommand<string>
 {
-    public class PrintBonds : ICommand<string>
+    public PrintBonds()
     {
-        public PrintBonds()
+        //NOOP
+    }
+    public bool Available { get { return true; } }
+    public string Name { get { return "list-bonds"; } }
+    public string Usage { get { return Name; } }
+    public string Discription { get { return "Show the list of all available bonds in the portfolio."; } }
+    public async Task<object> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
+        => await ExecuteTypedAsync(args, cancellationToken); 
+    public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
+    {
+        int count = 0;
+        StringBuilder stringBuilder = new StringBuilder();
+        foreach (var item in PortfolioManager.Instance.GetBonds())
         {
-            //NOOP
+            stringBuilder.AppendFormat("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\r\n",
+                ++count,
+                item.Capital.ToString("C"),
+                item.Hiring.ToString("dd/MM/yy"),
+                item.CurrentBondValue.ToString("C"),
+                item.BondValueAtExpiration.ToString("C"),
+                item.Expiration.ToString("dd/MM/yy"),
+                item.Type,
+                item.Index == Models.AssetIndex.LINKED
+                    ? "CDI+"
+                    : item.Index,
+                item.Name);
         }
-        public bool Available { get { return true; } }
-        public string Name { get { return "list-bonds"; } }
-        public string Usage { get { return Name; } }
-        public string Discription { get { return "Show the list of all available bonds in the portfolio."; } }
-        public async Task<object> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
-            => await ExecuteTypedAsync(args, cancellationToken); 
-        public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
-        {
-            int count = 0;
-            StringBuilder stringBuilder = new StringBuilder();
-            foreach (var item in PortfolioManager.Instance.GetBonds())
-            {
-                stringBuilder.AppendFormat("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\r\n",
-                    ++count,
-                    item.Capital.ToString("C"),
-                    item.Hiring.ToString("dd/MM/yy"),
-                    item.CurrentBondValue.ToString("C"),
-                    item.BondValueAtExpiration.ToString("C"),
-                    item.Expiration.ToString("dd/MM/yy"),
-                    item.Type,
-                    item.Index == Models.AssetIndex.LINKED
-                        ? "CDI+"
-                        : item.Index,
-                    item.Name);
-            }
-            return stringBuilder.ToString();
-        }
+        return stringBuilder.ToString();
     }
 }
