@@ -18,9 +18,9 @@ class Program
             = new Dictionary<string, ICommandBase>(StringComparer.OrdinalIgnoreCase);
         void Register(ICommandBase command) => commands[command.Name] = command;
         Register(new PrintRates());
-        Register(new PrintBonds());
+        Register(new PrintAssets());
         Register(new PrintSummary());
-        Register(new InsertBond());
+        Register(new InsertAsset());
         Register(new FillDataBase());
         Register(new Help(commands.Values));
 

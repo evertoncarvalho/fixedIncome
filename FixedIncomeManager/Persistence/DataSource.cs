@@ -48,7 +48,7 @@ public sealed class DataSource
         throw new NotImplementedException();
     }
 
-    public void FillBonds(List<AssetModel> fixedIncomeModels)
+    public void FillAssets(List<AssetModel> fixedIncomeModels)
     {
         throw new NotImplementedException();
     }
@@ -61,12 +61,12 @@ public sealed class DataSource
     public void Insert(AssetModel bond)
     {
         using var sqlite = new AppDbContext();
-        sqlite.Bonds.Add(bond);
+        sqlite.Assets.Add(bond);
         sqlite.SaveChanges();
     }
-    public IEnumerable<AssetModel> GetBonds()
+    public IEnumerable<AssetModel> GetAssets()
     {
         using var sqlite = new AppDbContext();
-        return sqlite.Bonds.ToList();
+        return sqlite.Assets.ToList();
     }
 }

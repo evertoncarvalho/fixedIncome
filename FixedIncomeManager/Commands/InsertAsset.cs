@@ -2,9 +2,9 @@
 using FixedIncomeManager.Persistence;
 
 namespace FixedIncomeManager.Commands;
-public class InsertBond : ICommand<string>
+public class InsertAsset : ICommand<string>
 {
-    public InsertBond()
+    public InsertAsset()
     {
         //NOOP
     }
@@ -36,7 +36,7 @@ public class InsertBond : ICommand<string>
             DataSource sqlite = DataSource.Instance;
             sqlite.Insert(bond);
             uint count = 0;
-            foreach (var item in sqlite.GetBonds())
+            foreach (var item in sqlite.GetAssets())
             {
                 Console.WriteLine("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\r",
                     ++count,

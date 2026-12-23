@@ -18,8 +18,8 @@ public class FillDataBase : ICommand<string>
     public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
     {
         string csvFilePath = args[0];
-        List<AssetModel> fromCSV = GetBonds(csvFilePath);
-        Log.Information($"GetBonds from csv {fromCSV.Count}");
+        List<AssetModel> fromCSV = GetAssets(csvFilePath);
+        Log.Information($"GetAssets from csv {fromCSV.Count}");
         string result = PortfolioManager.Instance.FillDatabase(fromCSV);
         if(!string.IsNullOrEmpty(result))
         {
@@ -27,7 +27,7 @@ public class FillDataBase : ICommand<string>
         }
         return "ok";
     }
-    protected List<AssetModel> GetBonds(string csvFilePath)
+    protected List<AssetModel> GetAssets(string csvFilePath)
     {
         List<AssetModel> items = new(0);
         if (!File.Exists(csvFilePath)

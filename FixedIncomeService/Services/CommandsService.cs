@@ -28,14 +28,14 @@ public class CommandsService
     private void InitCommands()
     {
         /*
-        curl.exe-- % -X POST http://localhost:1818/execute -H "Content-Type: application/json" -d "{\"command\": \"list-bonds\", \"args\": []}"
+        curl.exe-- % -X POST http://localhost:1818/execute -H "Content-Type: application/json" -d "{\"command\": \"list-assets\", \"args\": []}"
         */
         void Register(ICommandBase command) => _commands[command.Name] = command;
 
         Register(new PrintRates());
-        Register(new PrintBonds());
+        Register(new PrintAssets());
         Register(new PrintSummary());
-        Register(new InsertBond());
+        Register(new InsertAsset());
         Register(new FillDataBase());
         Register(new Help(_commands.Values));
     }

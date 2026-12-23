@@ -11,7 +11,7 @@ public class PrintSummary : ICommand<string>
     public bool Available { get { return true; } }
     public string Name { get { return "show-summary"; } }
     public string Usage { get { return Name; } }
-    public string Discription { get { return "Summary of all bonds."; } }
+    public string Discription { get { return "Summary of all assets."; } }
     public async Task<object> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
         => await ExecuteTypedAsync(args, cancellationToken); 
     public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)

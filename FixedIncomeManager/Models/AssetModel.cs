@@ -44,7 +44,7 @@ public class AssetModel
     /// </summary>
     public string Broker { get; private set; }
     /// <summary>
-    /// The value pay for the bonds
+    /// The value pay for the assets
     /// </summary>
     public double Capital { get; private set; }
     /// <summary>
@@ -56,7 +56,7 @@ public class AssetModel
     /// </summary>
     public AssetType Type { get; protected set; }
     /// <summary>
-    /// Rate used for bonds remuneration
+    /// Rate used for assets remuneration
     /// </summary>
     public AssetIndex Index { get; private set; }
     /// <summary>
@@ -88,7 +88,7 @@ public class AssetModel
     /// </summary>
     public double NetBondValueAtExpiration { get; set; }
     /// <summary>
-    /// Net Profit at bonds the expiration
+    /// Net Profit at assets the expiration
     /// </summary>
     public double Profit
     {
@@ -175,7 +175,7 @@ public class AssetModel
         return _calculator.GetDailyRate(Remuneration, 1d);
     }
 
-    public void UpdateBondsValueProjections(
+    public void UpdateAssetsProjections(
         RateModel rateData,
         List<DateTime> holidays,
         bool setLastUpdateDate)

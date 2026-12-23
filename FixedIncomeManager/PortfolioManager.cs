@@ -21,12 +21,12 @@ public class PortfolioManager
         {
             sqlite.Database.EnsureCreated(); //TODO use Migrate instead
         }
-        UpdatePortfolioValues();
+        CheckRateUpdate();
     }
-    public List<AssetModel> GetBonds()
+    public List<AssetModel> GetAssets()
     {
         using var sqlite = new AppDbContext();
-        return sqlite.Bonds.ToList();
+        return sqlite.Assets.ToList();
     }
     internal string FillDatabase(List<AssetModel> fromCSV)
     {
@@ -36,7 +36,7 @@ public class PortfolioManager
         {
             sqlite.Database.EnsureDeleted();
             sqlite.Database.EnsureCreated();
-            sqlite.Bonds.AddRange(fromCSV);
+            sqlite.Assets.AddRange(fromCSV);
             sqlite.SaveChanges();
         }
         catch (Exception ex)
@@ -92,23 +92,19 @@ public class PortfolioManager
     public void Save()
     {
     }
-    protected void UpdatePortfolioValues()
+    protected void CheckRateUpdate()
     {
         Holidays holidays = GetHolidays();
         GetCurrentRates();
         RateModel? previousCDI, previousIPCA12;
         if (IsRateChanged(out previousCDI, out previousIPCA12))
         {
-            UpdateBondsProjections(
+            UpdateAssetsProjections(
                 previousCDI,
                 previousIPCA12,
                 holidays,
                 true);
         }
-        UpdateBondsProjections(
-            CDIRate,
-            IPCA12Rate,
-            holidays);
     }
     /// <summary>
     /// Request and set the current CDI and IPCA12 rates.
@@ -142,12 +138,12 @@ public class PortfolioManager
         //return !(previousCDI.Equals(CDIRate)
         //    && previousIPCA.Equals(IPCA12Rate));
     }
-    private void UpdateBondsProjections(
+    private void UpdateAssetsProjections(
         RateModel cdi, RateModel ipca12, Holidays holidays, bool setLastUpdateDate = false)
     {
         foreach (AssetModel item in _fixedIncome)
         {
-            item.UpdateBondsValueProjections(
+            item.UpdateAssetsProjections(
                 item.Index == AssetIndex.INFLATION_LINKED
                     ? ipca12
                     : cdi,
