@@ -15,26 +15,10 @@ public class PrintRates : ICommand<string>
         => await ExecuteTypedAsync(args, cancellationToken); 
     public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
     {
-        StringBuilder builder = new StringBuilder("cdi ");
-        string unnavailable = "indisponível\r\n";
-        
-        if (PortfolioManager.Instance.CDIRate != null)
-        {
-            builder.Append($"{PortfolioManager.Instance.CDIRate.Rate}\r\n");
-        }
-        else
-        {
-            builder.Append(unnavailable);
-        }
-        builder.Append("ipca ");
-        if (PortfolioManager.Instance.IPCA12Rate != null)
-        {
-            builder.Append($"{PortfolioManager.Instance.IPCA12Rate.Rate}\r\n");
-        }
-        else
-        {
-            builder.Append("indisponível\r\n");
-        }
+        StringBuilder builder = new StringBuilder();
+        var rates = PortfolioManager.Instance.GetRates();
+        builder.Append($"cdi: { rates[Models.Index.CDI].Rate }\r\n");
+        builder.Append($"ipca: { rates[Models.Index.IPCA12].Rate }\r\n");
         return builder.ToString();
     }
 }

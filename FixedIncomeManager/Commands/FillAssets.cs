@@ -3,16 +3,16 @@ using FixedIncomeManager.Models;
 using Serilog;
 
 namespace FixedIncomeManager.Commands;
-public class FillDataBase : ICommand<string>
+public class FillAssets : ICommand<string>
 {
-    public FillDataBase()
+    public FillAssets()
     {
         //NOOP
     }
     public bool Available { get { return true; } }
-    public string Name { get { return "fill-database"; } }
+    public string Name { get { return "fill-assets"; } }
     public string Usage { get { return Name + "<csv-path>"; } }
-    public string Discription { get { return "Import csv to sqlite database."; } }
+    public string Discription { get { return "Import assets from csv to sqlite database."; } }
     public async Task<object> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
         => await ExecuteTypedAsync(args, cancellationToken);
     public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
@@ -20,7 +20,7 @@ public class FillDataBase : ICommand<string>
         string csvFilePath = args[0];
         List<AssetModel> fromCSV = GetAssets(csvFilePath);
         Log.Information($"GetAssets from csv {fromCSV.Count}");
-        string result = PortfolioManager.Instance.FillDatabase(fromCSV);
+        string result = PortfolioManager.Instance.FillAssets(fromCSV);
         if(!string.IsNullOrEmpty(result))
         {
             return result;

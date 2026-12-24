@@ -9,9 +9,6 @@ namespace FixedIncomeManager;
 
 public class PortfolioManager
 {
-    private List<AssetModel> _fixedIncome = new List<AssetModel>();
-    public RateModel CDIRate { get; private set; } = new RateModel(RateType.CDI);
-    public RateModel IPCA12Rate { get; private set; } = new RateModel(RateType.IPCA12);
     private static readonly Lazy<PortfolioManager> _lazy = new Lazy<PortfolioManager>(() => new PortfolioManager());
     public static PortfolioManager Instance = _lazy.Value;
     private PortfolioManager()
@@ -21,14 +18,24 @@ public class PortfolioManager
         {
             sqlite.Database.EnsureCreated(); //TODO use Migrate instead
         }
-        CheckRateUpdate();
+        TryUpdatePortfolio();
     }
     public List<AssetModel> GetAssets()
     {
         using var sqlite = new AppDbContext();
         return sqlite.Assets.ToList();
     }
-    internal string FillDatabase(List<AssetModel> fromCSV)
+    public Dictionary<Models.Index, RateModel> GetRates()
+    {
+        Dictionary<Models.Index, RateModel> rates = new();
+        using var sqlite = new AppDbContext();
+        foreach (var item in sqlite.Rates.ToList())
+        {
+            rates[item.Type] = item;
+        }
+        return rates;
+    }
+    internal string FillAssets(List<AssetModel> fromCSV)
     {
         using var sqlite = new AppDbContext();
         string errorMessage = string.Empty;
@@ -45,8 +52,6 @@ public class PortfolioManager
         }
         return errorMessage;
     }
-    
-    
     public bool Add(
         string name,
         string broker,
@@ -71,85 +76,95 @@ public class PortfolioManager
     }
     private bool Add(AssetModel fixedIncomeData)
     {
-        _fixedIncome.Add(fixedIncomeData);
+        //_fixedIncome.Add(fixedIncomeData);
         return true;
-    }
-    public List<AssetModel> Get()
-    {
-        return _fixedIncome;
     }
     public PortfolioSummaryData GetSummary()
     {
         PortfolioSummaryData data = new PortfolioSummaryData();
-        foreach (AssetModel item in _fixedIncome)
-        {
-            data.Capital += item.Capital;
-            data.CurrentValue += item.CurrentBondValue;
-            data.ValueAtExpiration += item.BondValueAtExpiration;
-        }
+        //foreach (AssetModel item in _fixedIncome)
+        //{
+        //    data.Capital += item.Capital;
+        //    data.CurrentValue += item.CurrentBondValue;
+        //    data.ValueAtExpiration += item.BondValueAtExpiration;
+        //}
         return data;
     }
     public void Save()
     {
     }
-    protected void CheckRateUpdate()
+    protected bool TryUpdatePortfolio()
     {
         Holidays holidays = GetHolidays();
-        GetCurrentRates();
-        RateModel? previousCDI, previousIPCA12;
-        if (IsRateChanged(out previousCDI, out previousIPCA12))
+        var serviceRates = GetCurrentRatesFromService();
+        var databaseRates = GetRatesFromDatabase();
+        bool updatePortfolio = IsRateChanged(serviceRates, databaseRates);
+        if (updatePortfolio)
         {
             UpdateAssetsProjections(
-                previousCDI,
-                previousIPCA12,
+                databaseRates,
                 holidays,
                 true);
+            UpdateRates(serviceRates);
         }
+        return updatePortfolio;
     }
     /// <summary>
-    /// Request and set the current CDI and IPCA12 rates.
+    /// Request the current CDI and IPCA12 rates with requesterService.
     /// </summary>
-    private void GetCurrentRates()
+    private Dictionary<Models.Index, RateModel> GetCurrentRatesFromService()
     {
+        Dictionary<Models.Index, RateModel> currentRates = new();
+
         Requester requester = new Requester();
-        var cdi = requester.GetCDI();
-        if (cdi != null)
-        {
-            CDIRate.UpdateRate(cdi.Rate);
-        }
-        var ipca = requester.GetIPCA();
-        if (ipca != null)
-        {
-            IPCA12Rate.UpdateRate(ipca.Rate);
-        }
+        currentRates[Models.Index.CDI] = new RateModel(Models.Index.CDI, requester.GetCDI().Rate);
+        currentRates[Models.Index.IPCA12] = new RateModel(Models.Index.IPCA12, requester.GetIPCA().Rate);
+        return currentRates;
     }
-    private bool IsRateChanged(out RateModel? previousCDI, out RateModel? previousIPCA)
+    /// <summary>
+    /// Get current CDI and IPCA12 rates from database
+    /// </summary>
+    private Dictionary<Models.Index, RateModel> GetRatesFromDatabase()
     {
-        previousCDI = null;
-        previousIPCA = null;
-        return false;
-        //var rateList = _persistency.GetRates();
-        //if (rateList.Count == 0)
-        //{
-        //    return false;
-        //}
-        //previousCDI = _persistency.GetRates().Last(rate => rate.Type == RateType.CDI);
-        //previousIPCA = _persistency.GetRates().Last(rate => rate.Type == RateType.IPCA12);
-        //return !(previousCDI.Equals(CDIRate)
-        //    && previousIPCA.Equals(IPCA12Rate));
+        Dictionary<Models.Index, RateModel> rates = new();
+        using var sqlite = new AppDbContext();
+        rates[Models.Index.CDI] = sqlite.Rates.Where(item => item.Type == Models.Index.CDI).FirstOrDefault()
+            ?? new RateModel(Models.Index.CDI);
+        rates[Models.Index.IPCA12] = sqlite.Rates.Where(item => item.Type == Models.Index.IPCA12).FirstOrDefault()
+            ?? new RateModel(Models.Index.IPCA12);
+        return rates;
     }
-    private void UpdateAssetsProjections(
-        RateModel cdi, RateModel ipca12, Holidays holidays, bool setLastUpdateDate = false)
+    private bool IsRateChanged(Dictionary<Models.Index, RateModel> serviceRates,
+        Dictionary<Models.Index, RateModel> databaseRates)
     {
-        foreach (AssetModel item in _fixedIncome)
+        return databaseRates.Any()
+            && !(serviceRates[Models.Index.CDI].Equals(databaseRates[Models.Index.CDI])
+                && serviceRates[Models.Index.IPCA12].Equals(databaseRates[Models.Index.IPCA12]));
+    }
+    private void UpdateAssetsProjections(Dictionary<Models.Index, RateModel> rates,
+        Holidays holidays, bool setLastUpdateDate = false)
+    {
+        using var sqlite = new AppDbContext();
+        foreach (AssetModel item in sqlite.Assets)
         {
             item.UpdateAssetsProjections(
                 item.Index == AssetIndex.INFLATION_LINKED
-                    ? ipca12
-                    : cdi,
+                    ? rates[Models.Index.IPCA12]
+                    : rates[Models.Index.CDI],
                 holidays,
                 setLastUpdateDate);
         }
+        sqlite.SaveChanges();
+    }
+    private void UpdateRates(Dictionary<Models.Index, RateModel> rates)
+    {
+        using var sqlite = new AppDbContext();
+        sqlite.Rates.RemoveRange(sqlite.Rates);
+        foreach (var item in rates)
+        {
+            sqlite.Rates.Add(item.Value);
+        }
+        sqlite.SaveChanges();
     }
     protected Holidays GetHolidays(string path = "holidays.csv")
     {
@@ -176,7 +191,7 @@ public class PortfolioManager
     private void InitLog()
     {
         string? rootPath = Path.GetPathRoot(Environment.SystemDirectory);
-        if(string.IsNullOrEmpty(rootPath))
+        if (string.IsNullOrEmpty(rootPath))
         {
             rootPath = "C:/";
         }
@@ -184,6 +199,4 @@ public class PortfolioManager
             .WriteTo.File(rootPath + "logs/fixed-income-.log", rollingInterval: RollingInterval.Day)
             .CreateLogger();
     }
-
-    
 }

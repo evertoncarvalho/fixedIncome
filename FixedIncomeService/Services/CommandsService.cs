@@ -36,7 +36,7 @@ public class CommandsService
         Register(new PrintAssets());
         Register(new PrintSummary());
         Register(new InsertAsset());
-        Register(new FillDataBase());
+        Register(new FillAssets());
         Register(new Help(_commands.Values));
     }
 }

@@ -1,5 +1,5 @@
 ﻿namespace FixedIncomeManager.Models;
-public enum RateType
+public enum Index
 {
     CDI,
     IPCA12
@@ -11,16 +11,13 @@ public class RateModel
     /// </summary>
     public ulong Id { get; set; }
     public double Rate { get; private set; } = 1d;
-    public RateType Type { get; private set; }
+    public Index Type { get; private set; }
     public DateTime Date { get; set; }
-    public RateModel(RateType type)
+    public RateModel(Index type, double rate = default)
     {
         Type = type;
-        Date = DateTime.Now.Date;
-    }
-    internal protected void UpdateRate(double rate)
-    {
         Rate = rate;
+        Date = DateTime.Now.Date;
     }
     public override bool Equals(object? obj)
     {
@@ -34,6 +31,6 @@ public class RateModel
     }
     public override int GetHashCode()
     {
-        return GetHashCode();
+        return base.GetHashCode();
     }
 }

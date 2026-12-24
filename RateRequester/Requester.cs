@@ -15,10 +15,10 @@ public class Requester
     }
     protected CDIData GetCDI(string cdiAsJson)
     {
-        return JsonConvert.DeserializeObject<CDIData>(cdiAsJson);
+        return JsonConvert.DeserializeObject<CDIData>(cdiAsJson) ?? new CDIData();
     }
 
-    public IPCAData? GetIPCA()
+    public IPCAData GetIPCA()
     {
         string responseContent = RequestData(app.Default.IPCAEndpoint);
         string ipcaAsJson = IPCAData.FormatResponse(responseContent);
@@ -26,7 +26,7 @@ public class Requester
     }
     protected IPCAData GetIPCA(string ipcaAsJson)
     {
-        return JsonConvert.DeserializeObject<IPCAData>(ipcaAsJson);
+        return JsonConvert.DeserializeObject<IPCAData>(ipcaAsJson) ?? new IPCAData();
     }
     private string RequestData(string endpoint)
     {
