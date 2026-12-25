@@ -3,9 +3,10 @@
 namespace FixedIncomeManager.Commands;
 public class PrintRates : ICommand<string>
 {
-    public PrintRates()
+    private readonly PortfolioManager _portfolioManager;
+    public PrintRates(PortfolioManager portfolioManager)
     {
-        //NOOP
+        _portfolioManager = portfolioManager;
     }
     public bool Available { get { return true; } }
     public string Name { get { return "print-rates"; } }
@@ -16,7 +17,7 @@ public class PrintRates : ICommand<string>
     public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
     {
         StringBuilder builder = new StringBuilder();
-        var rates = PortfolioManager.Instance.GetRates();
+        var rates = _portfolioManager.GetRates();
         builder.Append($"cdi: { rates[Models.Index.CDI].Rate }\r\n");
         builder.Append($"ipca: { rates[Models.Index.IPCA12].Rate }\r\n");
         return builder.ToString();

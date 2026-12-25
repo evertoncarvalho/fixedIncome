@@ -1,3 +1,4 @@
+using FixedIncomeManager;
 using FixedIncomeManager.Commands;
 
 namespace FixedIncomeService.Services;
@@ -12,9 +13,9 @@ public class CommandsService
                 .Select(command => command.Key));
         }
     }
-    public CommandsService()
+    public CommandsService(PortfolioManager portfolioManager)
     {
-        InitCommands();
+        InitCommands(portfolioManager);
     }
     public async Task<object> ExecuteAsync(string commandName, string[] args,
         CancellationToken cancellationToken = default)
@@ -25,18 +26,18 @@ public class CommandsService
         }
         return await _commands["help"].ExecuteAsync(args);
     }
-    private void InitCommands()
+    private void InitCommands(PortfolioManager portfolioManager)
     {
         /*
         curl.exe-- % -X POST http://localhost:1818/execute -H "Content-Type: application/json" -d "{\"command\": \"list-assets\", \"args\": []}"
         */
         void Register(ICommandBase command) => _commands[command.Name] = command;
 
-        Register(new PrintRates());
-        Register(new PrintAssets());
-        Register(new PrintSummary());
-        Register(new InsertAsset());
-        Register(new FillDatabase());
+        Register(new PrintRates(portfolioManager));
+        Register(new PrintAssets(portfolioManager));
+        Register(new PrintSummary(portfolioManager));
+        Register(new InsertAsset(portfolioManager));
+        Register(new FillDatabase(portfolioManager));
         Register(new Help(_commands.Values));
     }
 }

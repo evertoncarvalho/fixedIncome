@@ -4,9 +4,10 @@ using System.Text;
 namespace FixedIncomeManager.Commands;
 public class PrintSummary : ICommand<string>
 {
-    public PrintSummary()
+    private readonly PortfolioManager _portfolioManager;
+    public PrintSummary(PortfolioManager portfolioManager)
     {
-        //NOOP
+        _portfolioManager = portfolioManager;
     }
     public bool Available { get { return true; } }
     public string Name { get { return "print-summary"; } }
@@ -16,7 +17,7 @@ public class PrintSummary : ICommand<string>
         => await ExecuteTypedAsync(args, cancellationToken); 
     public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
     {
-        PortfolioSummaryData summary = PortfolioManager.Instance.GetSummary();
+        PortfolioSummaryData summary = _portfolioManager.GetSummary();
         StringBuilder builder = new StringBuilder();
         builder.AppendFormat("\nCapital:\t\t{0:C}\nCurrent Value:\t\t{1:C}\nAt Expiration:\t\t{2:C}\r\n",
             summary.Capital,

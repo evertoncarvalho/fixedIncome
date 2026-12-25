@@ -6,9 +6,10 @@ namespace FixedIncomeManager.Commands;
 
 public class FillDatabase : ICommand<string>
 {
-    public FillDatabase()
+    private readonly PortfolioManager _portfolioManager;
+    public FillDatabase(PortfolioManager portfolioManager)
     {
-        //NOOP
+        _portfolioManager = portfolioManager;
     }
     public bool Available { get { return true; } }
     public string Name { get { return "fill-database"; } }
@@ -20,14 +21,14 @@ public class FillDatabase : ICommand<string>
     {
         string csvFilePath = args[0];
         string holidaysFilePath = args[1];
-        var rates = PortfolioManager.Instance.GetRates();
+        var rates = _portfolioManager.GetRates();
         var holidays = GetHolidays(holidaysFilePath);
         List<AssetModel> fromCSV = GetAssets(
             csvFilePath,
             rates,
             holidays.Select(item => item.Date).ToList());
         Log.Information($"GetAssets from csv {fromCSV.Count}");
-        string result = PortfolioManager.Instance.FillDatabase(fromCSV, holidays);
+        string result = _portfolioManager.FillDatabase(fromCSV, holidays);
         if (!string.IsNullOrEmpty(result))
         {
             return result;

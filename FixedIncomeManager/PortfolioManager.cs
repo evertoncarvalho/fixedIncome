@@ -8,9 +8,20 @@ namespace FixedIncomeManager;
 
 public class PortfolioManager
 {
-    private static readonly Lazy<PortfolioManager> _lazy = new Lazy<PortfolioManager>(() => new PortfolioManager());
-    public static PortfolioManager Instance = _lazy.Value;
-    private PortfolioManager()
+    private static PortfolioManager? _instance = null;
+    public static PortfolioManager Instance =>
+        _instance ?? throw new InvalidOperationException("Initialize() is required");
+    public static PortfolioManager Initialize(string connectionString)
+    {
+        if(_instance is not null)
+        {
+            throw new InvalidOperationException("Initialize() cannot to be called twice");
+        }
+        AppDbContext.ConnectionString = connectionString; // The complexity of .NET dependency injection (DI) makes no sense in this tiny project.
+        _instance = new PortfolioManager(string.Empty);
+        return _instance;
+    }
+    private PortfolioManager(string logConfig)
     {
         InitLog();
         using (var sqlite = new AppDbContext())

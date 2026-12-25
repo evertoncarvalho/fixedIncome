@@ -5,10 +5,10 @@ using System.Text;
 namespace FixedIncomeService.Handlers;
 public class TerminalConnectionHandler : ConnectionHandler
 {
-    private readonly IServiceScopeFactory _scopeFactory;
-    public TerminalConnectionHandler(IServiceScopeFactory scopeFactory)
+    private readonly CommandsService _commandService;
+    public TerminalConnectionHandler(CommandsService commandsService)
     {
-        _scopeFactory = scopeFactory;
+        _commandService = commandsService;
     }
     public override async Task OnConnectedAsync(ConnectionContext connection)
     {
@@ -18,8 +18,6 @@ public class TerminalConnectionHandler : ConnectionHandler
         {
             AutoFlush = true
         };
-        await using var scope = _scopeFactory.CreateAsyncScope();
-        var commandService = scope.ServiceProvider.GetRequiredService<CommandsService>();
 
         await writer.WriteLineAsync(
             "Connection Established with the FixedIncomeService. Type \"help\" to see usage");
@@ -46,7 +44,7 @@ public class TerminalConnectionHandler : ConnectionHandler
             var args = parts.Skip(1).ToArray();
             try
             {
-                var result = await commandService.ExecuteAsync(command, args, connection.ConnectionClosed);
+                var result = await _commandService.ExecuteAsync(command, args, connection.ConnectionClosed);
                 await writer.WriteLineAsync(result.ToString());
             }
             catch(Exception ex)

@@ -4,9 +4,10 @@ using FixedIncomeManager.Persistence;
 namespace FixedIncomeManager.Commands;
 public class InsertAsset : ICommand<string>
 {
-    public InsertAsset()
+    private readonly PortfolioManager _portfolioManager;
+    public InsertAsset(PortfolioManager portfolioManager)
     {
-        //NOOP
+        _portfolioManager = portfolioManager;
     }
     public bool Available { get { return true; } }
     public string Name { get { return "insert-bond"; } }

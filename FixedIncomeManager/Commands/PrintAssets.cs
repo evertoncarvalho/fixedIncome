@@ -3,9 +3,10 @@
 namespace FixedIncomeManager.Commands;
 public class PrintAssets : ICommand<string>
 {
-    public PrintAssets()
+    private readonly PortfolioManager _portfolioManager;
+    public PrintAssets(PortfolioManager portfolioManager)
     {
-        //NOOP
+        _portfolioManager = portfolioManager;
     }
     public bool Available { get { return true; } }
     public string Name { get { return "print-assets"; } }
@@ -17,7 +18,7 @@ public class PrintAssets : ICommand<string>
     {
         int count = 0;
         StringBuilder stringBuilder = new StringBuilder();
-        foreach (var item in PortfolioManager.Instance.GetAssets())
+        foreach (var item in _portfolioManager.GetAssets())
         {
             stringBuilder.AppendFormat("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\r\n",
                 ++count,
