@@ -21,7 +21,7 @@ class Program
         Register(new PrintAssets());
         Register(new PrintSummary());
         Register(new InsertAsset());
-        Register(new FillAssets());
+        Register(new FillDatabase());
         Register(new Help(commands.Values));
 
         return commands;

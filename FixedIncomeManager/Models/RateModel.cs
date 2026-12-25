@@ -12,12 +12,15 @@ public class RateModel
     public ulong Id { get; set; }
     public double Rate { get; private set; } = 1d;
     public Index Type { get; private set; }
-    public DateTime Date { get; set; }
+    /// <summary>
+    /// It changes when the remuneration tax change.
+    /// </summary>
+    public DateTime LastUpdate { get; set; }
     public RateModel(Index type, double rate = default)
     {
         Type = type;
         Rate = rate;
-        Date = DateTime.Now.Date;
+        LastUpdate = DateTime.Now.Date;
     }
     public override bool Equals(object? obj)
     {

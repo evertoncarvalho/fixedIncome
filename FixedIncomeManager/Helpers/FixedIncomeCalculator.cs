@@ -35,7 +35,7 @@ public class FloatingCalculator
     public override double GetDailyRate(double remuneration, double indexerValue)
     {
         return Math.Round(
-                remuneration * ConvertToDailyRate(indexerValue),
+                remuneration / 100 * ConvertToDailyRate(indexerValue),
                 _rateDigits,
                 MidpointRounding.AwayFromZero);
     }

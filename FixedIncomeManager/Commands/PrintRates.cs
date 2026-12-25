@@ -8,7 +8,7 @@ public class PrintRates : ICommand<string>
         //NOOP
     }
     public bool Available { get { return true; } }
-    public string Name { get { return "show-rates"; } }
+    public string Name { get { return "print-rates"; } }
     public string Usage { get { return Name; } }
     public string Discription { get { return "Show the current value of rates."; } }
     public async Task<object> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)

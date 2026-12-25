@@ -1,8 +1,7 @@
 ﻿using FixedIncomeManager.Models;
 using FixedIncomeManager.Persistence;
-using Serilog;
 using RateRequester;
-
+using Serilog;
 using Holidays = System.Collections.Generic.List<System.DateTime>;
 
 namespace FixedIncomeManager;
@@ -27,15 +26,19 @@ public class PortfolioManager
     }
     public Dictionary<Models.Index, RateModel> GetRates()
     {
-        Dictionary<Models.Index, RateModel> rates = new();
-        using var sqlite = new AppDbContext();
-        foreach (var item in sqlite.Rates.ToList())
+        var rates = GetRatesFromDatabase();
+        if (rates.Select(item => item.Value.Rate == 0).Any())
         {
-            rates[item.Type] = item;
+            rates = GetCurrentRatesFromService();
         }
         return rates;
     }
-    internal string FillAssets(List<AssetModel> fromCSV)
+    private Holidays GetHolidays()
+    {
+        using var sqlite = new AppDbContext();
+        return sqlite.Holydays.Select(item => item.Date).ToList();
+    }
+    internal string FillDatabase(List<AssetModel> fromCSV, List<Holiday> holidays)
     {
         using var sqlite = new AppDbContext();
         string errorMessage = string.Empty;
@@ -43,6 +46,7 @@ public class PortfolioManager
         {
             sqlite.Database.EnsureDeleted();
             sqlite.Database.EnsureCreated();
+            sqlite.Holydays.AddRange(holidays);
             sqlite.Assets.AddRange(fromCSV);
             sqlite.SaveChanges();
         }
@@ -93,18 +97,14 @@ public class PortfolioManager
     public void Save()
     {
     }
-    protected bool TryUpdatePortfolio()
+    public bool TryUpdatePortfolio()
     {
-        Holidays holidays = GetHolidays();
         var serviceRates = GetCurrentRatesFromService();
         var databaseRates = GetRatesFromDatabase();
         bool updatePortfolio = IsRateChanged(serviceRates, databaseRates);
         if (updatePortfolio)
         {
-            UpdateAssetsProjections(
-                databaseRates,
-                holidays,
-                true);
+            UpdateAssetsProjections(databaseRates);
             UpdateRates(serviceRates);
         }
         return updatePortfolio;
@@ -141,9 +141,9 @@ public class PortfolioManager
             && !(serviceRates[Models.Index.CDI].Equals(databaseRates[Models.Index.CDI])
                 && serviceRates[Models.Index.IPCA12].Equals(databaseRates[Models.Index.IPCA12]));
     }
-    private void UpdateAssetsProjections(Dictionary<Models.Index, RateModel> rates,
-        Holidays holidays, bool setLastUpdateDate = false)
+    private void UpdateAssetsProjections(Dictionary<Models.Index, RateModel> rates)
     {
+        var holidays = GetHolidays();
         using var sqlite = new AppDbContext();
         foreach (AssetModel item in sqlite.Assets)
         {
@@ -151,8 +151,7 @@ public class PortfolioManager
                 item.Index == AssetIndex.INFLATION_LINKED
                     ? rates[Models.Index.IPCA12]
                     : rates[Models.Index.CDI],
-                holidays,
-                setLastUpdateDate);
+                holidays);
         }
         sqlite.SaveChanges();
     }
@@ -166,28 +165,7 @@ public class PortfolioManager
         }
         sqlite.SaveChanges();
     }
-    protected Holidays GetHolidays(string path = "holidays.csv")
-    {
-        Holidays holidays = new Holidays(0);
-        try
-        {
-            using (StreamReader reader = new StreamReader(path))
-            {
-                reader.ReadLine(); //header
-                string? line = null;
-                while ((line = reader.ReadLine()) != null)
-                {
-                    holidays.Add(DateTime.Parse(line.Substring(0, line.IndexOf(';'))));
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            //TODO log
-            Console.WriteLine(ex.Message);
-        }
-        return holidays;
-    }
+
     private void InitLog()
     {
         string? rootPath = Path.GetPathRoot(Environment.SystemDirectory);

@@ -8,7 +8,7 @@ public class PrintAssets : ICommand<string>
         //NOOP
     }
     public bool Available { get { return true; } }
-    public string Name { get { return "list-assets"; } }
+    public string Name { get { return "print-assets"; } }
     public string Usage { get { return Name; } }
     public string Discription { get { return "Show the list of all available assets in the portfolio."; } }
     public async Task<object> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
@@ -23,8 +23,8 @@ public class PrintAssets : ICommand<string>
                 ++count,
                 item.Capital.ToString("C"),
                 item.Hiring.ToString("dd/MM/yy"),
-                item.CurrentBondValue.ToString("C"),
-                item.BondValueAtExpiration.ToString("C"),
+                item.CurrentAssetValue.ToString("C"),
+                item.AssetValueAtExpiration.ToString("C"),
                 item.Expiration.ToString("dd/MM/yy"),
                 item.Type,
                 item.Index == Models.AssetIndex.LINKED

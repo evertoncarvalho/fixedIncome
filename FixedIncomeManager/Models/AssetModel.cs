@@ -48,7 +48,7 @@ public class AssetModel
     /// </summary>
     public double Capital { get; private set; }
     /// <summary>
-    /// Tax remuneration
+    /// Remuneration rate
     /// </summary>
     public double Remuneration { get; private set; }
     /// <summary>
@@ -68,25 +68,25 @@ public class AssetModel
     /// </summary>
     public DateTime Expiration { get; protected set; }
     /// <summary>
-    /// Update date of bond value. It changes when the remuneration tax change.
+    /// Update date of asset value. It changes when the remuneration rate change.
     /// </summary>
-    public DateTime LastBondValueUpdate { get; set; }
+    public DateTime UpdatedAt { get; set; }
     /// <summary>
-    /// Bond value at registration or before rate update
+    /// asset value at registration or before rate update
     /// </summary>
-    public double LastBondValue { get; private set; }
+    public double LastAssetValue { get; private set; }
     /// <summary>
-    /// Current bond value projection
+    /// Current asset value projection
     /// </summary>
-    public double CurrentBondValue { get; set; }
+    public double CurrentAssetValue { get; set; }
     /// <summary>
-    /// Bond value projection at the expiration
+    /// asset value projection at the expiration
     /// </summary>
-    public double BondValueAtExpiration { get; set; }
+    public double AssetValueAtExpiration { get; set; }
     /// <summary>
-    /// Bond value projection at the expiration without fees
+    /// asset value projection at the expiration without fees
     /// </summary>
-    public double NetBondValueAtExpiration { get; set; }
+    public double NetAssetValueAtExpiration { get; set; }
     /// <summary>
     /// Net Profit at assets the expiration
     /// </summary>
@@ -94,7 +94,7 @@ public class AssetModel
     {
         get
         {
-            return NetBondValueAtExpiration - Capital;
+            return NetAssetValueAtExpiration - Capital;
         }
     }
     /// <summary>
@@ -138,13 +138,13 @@ public class AssetModel
         DateTime expiration)
         : this(name, broker, capital, 0, remuneration, type, index, hiring, expiration)
     {
-        //NOOP
+        LastAssetValue = capital;
     }
     public AssetModel(
         string name,
         string broker,
         double capital,
-        double lastBondValue,
+        double lastAssetValue,
         double remuneration,
         AssetType type,
         AssetIndex index,
@@ -154,7 +154,7 @@ public class AssetModel
         Name = name;
         Broker = broker;
         Capital = capital;
-        LastBondValue = lastBondValue;
+        LastAssetValue = lastAssetValue;
         Remuneration = remuneration;
         Type = type;
         Index = index;
@@ -176,96 +176,70 @@ public class AssetModel
     }
 
     public void UpdateAssetsProjections(
-        RateModel rateData,
-        List<DateTime> holidays,
-        bool setLastUpdateDate)
+        RateModel rate,
+        List<DateTime> holidays)
     {
+        DateTime referenceDate = DateTime.Today.AddDays(-1);
         if (Index == AssetIndex.FIXED)
         {
-            FixedProjection(
-                rateData,
-                holidays);
+            UpdateFixedProjection(referenceDate, rate, holidays!);
         }
         else
         {
-            FloatingProjection(
-                rateData,
-                holidays,
-                setLastUpdateDate);
+            UpdateFloatingProjection(referenceDate, rate, holidays!);
         }
-        if (setLastUpdateDate)
-        {
-            /* The tax rate is updated in D+1, therefore we have to use the previous tax to update bond value
-             * until previous day, and then use the new tax to do the current value projection.
-             */
-            LastBondValueUpdate = DateTime.Today.AddDays(-1);
-        }
+        NetAssetValueAtExpiration = CurrentAssetValue * (1 - Tax);
+        UpdatedAt = referenceDate;
     }
 
-    public void FloatingProjection(
-        RateModel rateData,
-        List<DateTime> holidays,
-        bool setLastUpdateDate)
-    {
-        if (rateData == null)
-        {
-            return;
-        }
-        DateTime today = setLastUpdateDate
-            ? DateTime.Today.AddDays(-1)
-            : DateTime.Today;
-        CurrentBondValue = GetFutureValue(
-            LastBondValue,
-            LastBondValueUpdate,
-            today,
-            holidays,
-            rateData,
-            AssetIndex.FLOATING);
-        BondValueAtExpiration = GetFutureValue(
-            LastBondValue,
-            LastBondValueUpdate,
-            Expiration,
-            holidays,
-            rateData,
-            AssetIndex.FLOATING);
-        NetBondValueAtExpiration = GetFutureValue(
-            CurrentBondValue,
-            today,
-            Expiration,
-            holidays,
-            rateData,
-            AssetIndex.FLOATING);
-    }
-
-    public void FixedProjection(
-        RateModel rateData,
+    public void UpdateFloatingProjection(
+        DateTime referenceDate,
+        RateModel rate,
         List<DateTime> holidays)
     {
-        if (rateData == null)
+        if (rate == null)
         {
             return;
         }
-        CurrentBondValue = GetFutureValue(
+
+        CurrentAssetValue = GetFutureValue(
+            LastAssetValue,
+            UpdatedAt,
+            referenceDate,
+            holidays,
+            rate,
+            AssetIndex.FLOATING);
+        AssetValueAtExpiration = GetFutureValue(
+            LastAssetValue,
+            UpdatedAt,
+            Expiration,
+            holidays,
+            rate,
+            AssetIndex.FLOATING);
+    }
+
+    public void UpdateFixedProjection(
+        DateTime referenceDate,
+        RateModel rate,
+        List<DateTime> holidays)
+    {
+        if (rate == null)
+        {
+            return;
+        }
+        CurrentAssetValue = GetFutureValue(
             Capital,
             Hiring,
-            DateTime.Today,
+            referenceDate,
             holidays,
-            rateData,
+            rate,
             AssetIndex.FIXED);
-        BondValueAtExpiration = GetFutureValue(
+        AssetValueAtExpiration = GetFutureValue(
             Capital,
             Hiring,
             Expiration,
             holidays,
-            rateData,
-            AssetIndex.FIXED);
-        //TODO corrigir
-        NetBondValueAtExpiration = GetFutureValue(
-            Capital,
-            Hiring,
-            Expiration,
-            holidays,
-            rateData,
+            rate,
             AssetIndex.FIXED);
     }
 
@@ -274,14 +248,14 @@ public class AssetModel
         DateTime begin,
         DateTime end,
         List<DateTime> holidays,
-        RateModel rateData,
+        RateModel rate,
         AssetIndex index)
     {
+        double assetRate = index == AssetIndex.FIXED
+            ? GetDailyFixedRateRemuneration()
+            : GetDailyFloatingRateRemuneration(rate.Rate);
         return initialValue *
-            Math.Pow(
-                index == AssetIndex.FIXED
-                    ? GetDailyFixedRateRemuneration()
-                    : GetDailyFloatingRateRemuneration(rateData.Rate),
+            Math.Pow(1 + assetRate,
                 GetWorkingDaysBetween(
                     begin,
                     end,
