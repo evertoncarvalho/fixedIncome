@@ -1,6 +1,8 @@
 ﻿using FixedIncomeManager;
 using FixedIncomeManager.Commands;
+using Microsoft.Extensions.Logging;
 using Serilog;
+
 
 namespace FixedIncome;
 class Program
@@ -9,19 +11,23 @@ class Program
     {
         CreatePersistencyDirectory();
         Log.Information("start");
-        var commands = GetCommands();
+        var logFactory = ConfigureLog();
+        var portfolio = ConfigurePortfolio(logFactory);
+        var commands = GetCommands(portfolio, logFactory);
         Loop(PortfolioManager.Instance, commands);
     }
-    static Dictionary<string, ICommandBase> GetCommands()
+    static Dictionary<string, ICommandBase> GetCommands(
+        PortfolioManager portfolio,
+        ILoggerFactory loggerFactory)
     {
         Dictionary<string, ICommandBase> commands
             = new Dictionary<string, ICommandBase>(StringComparer.OrdinalIgnoreCase);
         void Register(ICommandBase command) => commands[command.Name] = command;
-        Register(new PrintRates());
-        Register(new PrintAssets());
-        Register(new PrintSummary());
-        Register(new InsertAsset());
-        Register(new FillDatabase());
+        Register(new PrintRates(portfolio,loggerFactory.CreateLogger<PrintRates>()));
+        Register(new PrintAssets(portfolio,loggerFactory.CreateLogger<PrintAssets>()));
+        Register(new PrintSummary(portfolio,loggerFactory.CreateLogger<PrintSummary>()));
+        Register(new InsertAsset(portfolio,loggerFactory.CreateLogger<InsertAsset>()));
+        Register(new FillDatabase(portfolio,loggerFactory.CreateLogger<FillDatabase>()));
         Register(new Help(commands.Values));
 
         return commands;
@@ -61,5 +67,24 @@ class Program
         {
             Directory.CreateDirectory(directory);
         }
+    }
+    static ILoggerFactory ConfigureLog()
+    {
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Information()
+            .WriteTo.File(
+                Path.Combine(AppContext.BaseDirectory, "logs/fixed-income-.log"),
+                rollingInterval: RollingInterval.Day)
+            .CreateLogger();
+        return LoggerFactory.Create(builder =>
+            {
+                builder.AddSerilog(Log.Logger, dispose: true);
+            });
+    }
+    static PortfolioManager ConfigurePortfolio(ILoggerFactory loggerFactory)
+    {
+        return PortfolioManager.Initialize(
+            loggerFactory.CreateLogger<PortfolioManager>(),
+            "Data Source=persistency/fixedIncome.db");
     }
 }

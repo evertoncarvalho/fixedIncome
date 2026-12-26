@@ -1,15 +1,17 @@
 ﻿using FixedIncomeManager.Helpers;
 using FixedIncomeManager.Models;
-using Serilog;
+using Microsoft.Extensions.Logging;
 
 namespace FixedIncomeManager.Commands;
 
 public class FillDatabase : ICommand<string>
 {
     private readonly PortfolioManager _portfolioManager;
-    public FillDatabase(PortfolioManager portfolioManager)
+    private readonly ILogger<FillDatabase> _logger;
+    public FillDatabase(PortfolioManager portfolioManager, ILogger<FillDatabase> logger)
     {
         _portfolioManager = portfolioManager;
+        _logger = logger;
     }
     public bool Available { get { return true; } }
     public string Name { get { return "fill-database"; } }
@@ -27,8 +29,8 @@ public class FillDatabase : ICommand<string>
             csvFilePath,
             rates,
             holidays.Select(item => item.Date).ToList());
-        Log.Information($"GetAssets from csv {fromCSV.Count}");
-        string result = _portfolioManager.FillDatabase(fromCSV, holidays);
+        _logger.LogInformation($"GetAssets from csv {fromCSV.Count}");
+        string result = _portfolioManager.FillDatabase(fromCSV, holidays, rates);
         if (!string.IsNullOrEmpty(result))
         {
             return result;
@@ -110,7 +112,7 @@ public class FillDatabase : ICommand<string>
         }
         catch (Exception ex)
         {
-            Log.Error(ex.Message);
+            _logger.LogError(ex.Message);
         }
         return holidays;
     }

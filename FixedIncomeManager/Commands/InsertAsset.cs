@@ -1,13 +1,16 @@
 ﻿using FixedIncomeManager.Models;
 using FixedIncomeManager.Persistence;
+using Microsoft.Extensions.Logging;
 
 namespace FixedIncomeManager.Commands;
 public class InsertAsset : ICommand<string>
 {
+    private readonly ILogger<InsertAsset> _logger;
     private readonly PortfolioManager _portfolioManager;
-    public InsertAsset(PortfolioManager portfolioManager)
+    public InsertAsset(PortfolioManager portfolioManager, ILogger<InsertAsset> logger)
     {
         _portfolioManager = portfolioManager;
+        _logger = logger;
     }
     public bool Available { get { return true; } }
     public string Name { get { return "insert-bond"; } }

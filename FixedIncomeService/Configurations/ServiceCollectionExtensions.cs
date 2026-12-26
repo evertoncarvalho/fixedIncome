@@ -1,5 +1,6 @@
-using Microsoft.Data.Sqlite;
+using FixedIncomeManager;
 using Microsoft.AspNetCore.Connections;
+using Microsoft.Data.Sqlite;
 
 namespace FixedIncomeService.Configurations;
 public static class SErviceCollectionExtensions
@@ -8,17 +9,12 @@ public static class SErviceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? "Data Source=fixedIncome.db";
-        var connectionStringBuilder = new SqliteConnectionStringBuilder(connectionString);
-        if (!Path.IsPathRooted(connectionStringBuilder.DataSource))
-        {
-            connectionStringBuilder.DataSource = Path.Combine(
-                AppContext.BaseDirectory,
-                connectionStringBuilder.DataSource);
-        }
-        var portfolioManager = FixedIncomeManager.PortfolioManager.Initialize(connectionStringBuilder.ToString());
-        services.AddSingleton(portfolioManager);
+        var connectionString = GetConnetionString(services, configuration);
+        var portfolioManager = services.AddSingleton(sp =>
+            {
+                var logger = sp.GetRequiredService<ILogger<PortfolioManager>>();
+                return PortfolioManager.Initialize(logger, connectionString);
+            });
         return services;
     }
     public static IWebHostBuilder AddKestrelEndpoints(
@@ -35,5 +31,20 @@ public static class SErviceCollectionExtensions
                 });
         });
         return webHost;
+    }
+    private static string GetConnetionString(
+        IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? "Data Source=fixedIncome.db";
+        var connectionStringBuilder = new SqliteConnectionStringBuilder(connectionString);
+        if (!Path.IsPathRooted(connectionStringBuilder.DataSource))
+        {
+            connectionStringBuilder.DataSource = Path.Combine(
+                AppContext.BaseDirectory,
+                connectionStringBuilder.DataSource);
+        }
+        return connectionStringBuilder.ToString();
     }
 }

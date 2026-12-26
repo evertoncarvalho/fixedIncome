@@ -1,13 +1,16 @@
 ﻿using FixedIncomeManager.Models;
+using Microsoft.Extensions.Logging;
 using System.Text;
 
 namespace FixedIncomeManager.Commands;
 public class PrintSummary : ICommand<string>
 {
+    private readonly ILogger<PrintSummary> _logger;
     private readonly PortfolioManager _portfolioManager;
-    public PrintSummary(PortfolioManager portfolioManager)
+    public PrintSummary(PortfolioManager portfolioManager, ILogger<PrintSummary> logger)
     {
         _portfolioManager = portfolioManager;
+        _logger = logger;
     }
     public bool Available { get { return true; } }
     public string Name { get { return "print-summary"; } }

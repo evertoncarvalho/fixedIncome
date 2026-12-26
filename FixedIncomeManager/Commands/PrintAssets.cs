@@ -1,12 +1,15 @@
-﻿using System.Text;
+﻿using Microsoft.Extensions.Logging;
+using System.Text;
 
 namespace FixedIncomeManager.Commands;
 public class PrintAssets : ICommand<string>
 {
+    private readonly ILogger<PrintAssets> _logger;
     private readonly PortfolioManager _portfolioManager;
-    public PrintAssets(PortfolioManager portfolioManager)
+    public PrintAssets(PortfolioManager portfolioManager, ILogger<PrintAssets> logger)
     {
         _portfolioManager = portfolioManager;
+        _logger = logger;
     }
     public bool Available { get { return true; } }
     public string Name { get { return "print-assets"; } }

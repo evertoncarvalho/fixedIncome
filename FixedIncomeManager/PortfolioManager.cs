@@ -1,7 +1,9 @@
 ﻿using FixedIncomeManager.Models;
 using FixedIncomeManager.Persistence;
 using RateRequester;
-using Serilog;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+
 using Holidays = System.Collections.Generic.List<System.DateTime>;
 
 namespace FixedIncomeManager;
@@ -9,21 +11,24 @@ namespace FixedIncomeManager;
 public class PortfolioManager
 {
     private static PortfolioManager? _instance = null;
+    private readonly ILogger<PortfolioManager> _logger;
     public static PortfolioManager Instance =>
         _instance ?? throw new InvalidOperationException("Initialize() is required");
-    public static PortfolioManager Initialize(string connectionString)
+    public static PortfolioManager Initialize(
+        ILogger<PortfolioManager> logger,
+        string connectionString)
     {
         if(_instance is not null)
         {
             throw new InvalidOperationException("Initialize() cannot to be called twice");
         }
         AppDbContext.ConnectionString = connectionString; // The complexity of .NET dependency injection (DI) makes no sense in this tiny project.
-        _instance = new PortfolioManager(string.Empty);
+        _instance = new PortfolioManager(logger);
         return _instance;
     }
-    private PortfolioManager(string logConfig)
+    private PortfolioManager(ILogger<PortfolioManager> logger)
     {
-        InitLog();
+        _logger = logger;
         using (var sqlite = new AppDbContext())
         {
             sqlite.Database.EnsureCreated(); //TODO use Migrate instead
@@ -49,7 +54,10 @@ public class PortfolioManager
         using var sqlite = new AppDbContext();
         return sqlite.Holydays.Select(item => item.Date).ToList();
     }
-    internal string FillDatabase(List<AssetModel> fromCSV, List<Holiday> holidays)
+    internal string FillDatabase(
+        List<AssetModel> fromCSV,
+        List<Holiday> holidays,
+        Dictionary<Models.Index, RateModel> rates)
     {
         using var sqlite = new AppDbContext();
         string errorMessage = string.Empty;
@@ -59,6 +67,7 @@ public class PortfolioManager
             sqlite.Database.EnsureCreated();
             sqlite.Holydays.AddRange(holidays);
             sqlite.Assets.AddRange(fromCSV);
+            sqlite.Rates.AddRange(rates.Values);
             sqlite.SaveChanges();
         }
         catch (Exception ex)
@@ -175,17 +184,5 @@ public class PortfolioManager
             sqlite.Rates.Add(item.Value);
         }
         sqlite.SaveChanges();
-    }
-
-    private void InitLog()
-    {
-        string? rootPath = Path.GetPathRoot(Environment.SystemDirectory);
-        if (string.IsNullOrEmpty(rootPath))
-        {
-            rootPath = "C:/";
-        }
-        Log.Logger = new LoggerConfiguration()
-            .WriteTo.File(rootPath + "logs/fixed-income-.log", rollingInterval: RollingInterval.Day)
-            .CreateLogger();
     }
 }
