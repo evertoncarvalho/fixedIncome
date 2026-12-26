@@ -84,7 +84,7 @@ class Program
     static PortfolioManager ConfigurePortfolio(ILoggerFactory loggerFactory)
     {
         return PortfolioManager.Initialize(
-            loggerFactory.CreateLogger<PortfolioManager>(),
+            loggerFactory,
             "Data Source=persistency/fixedIncome.db");
     }
 }

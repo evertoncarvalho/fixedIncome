@@ -12,8 +12,8 @@ public static class SErviceCollectionExtensions
         var connectionString = GetConnetionString(services, configuration);
         var portfolioManager = services.AddSingleton(sp =>
             {
-                var logger = sp.GetRequiredService<ILogger<PortfolioManager>>();
-                return PortfolioManager.Initialize(logger, connectionString);
+                var loggerFactory = sp.GetRequiredService<ILoggerFactory>();
+                return PortfolioManager.Initialize(loggerFactory, connectionString);
             });
         return services;
     }

@@ -2,7 +2,6 @@
 using FixedIncomeManager.Persistence;
 using RateRequester;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
 
 using Holidays = System.Collections.Generic.List<System.DateTime>;
 
@@ -11,11 +10,12 @@ namespace FixedIncomeManager;
 public class PortfolioManager
 {
     private static PortfolioManager? _instance = null;
+    private readonly ILoggerFactory _loggerFactory;
     private readonly ILogger<PortfolioManager> _logger;
     public static PortfolioManager Instance =>
         _instance ?? throw new InvalidOperationException("Initialize() is required");
     public static PortfolioManager Initialize(
-        ILogger<PortfolioManager> logger,
+        ILoggerFactory loggerFactory,
         string connectionString)
     {
         if(_instance is not null)
@@ -23,12 +23,13 @@ public class PortfolioManager
             throw new InvalidOperationException("Initialize() cannot to be called twice");
         }
         AppDbContext.ConnectionString = connectionString; // The complexity of .NET dependency injection (DI) makes no sense in this tiny project.
-        _instance = new PortfolioManager(logger);
+        _instance = new PortfolioManager(loggerFactory);
         return _instance;
     }
-    private PortfolioManager(ILogger<PortfolioManager> logger)
+    private PortfolioManager(ILoggerFactory loggerFactory)
     {
-        _logger = logger;
+        _loggerFactory = loggerFactory;
+        _logger = loggerFactory.CreateLogger<PortfolioManager>();
         using (var sqlite = new AppDbContext())
         {
             sqlite.Database.EnsureCreated(); //TODO use Migrate instead
@@ -136,9 +137,9 @@ public class PortfolioManager
     {
         Dictionary<Models.Index, RateModel> currentRates = new();
 
-        Requester requester = new Requester();
-        currentRates[Models.Index.CDI] = new RateModel(Models.Index.CDI, requester.GetCDI().Rate);
-        currentRates[Models.Index.IPCA12] = new RateModel(Models.Index.IPCA12, requester.GetIPCA().Rate);
+        Requester requester = new Requester(_loggerFactory.CreateLogger<Requester>());
+        currentRates[Models.Index.CDI] = new RateModel(Models.Index.CDI, requester.GetCDI()?.Rate ?? 0);
+        currentRates[Models.Index.IPCA12] = new RateModel(Models.Index.IPCA12, requester.GetIPCA()?.Rate ?? 0);
         return currentRates;
     }
     /// <summary>

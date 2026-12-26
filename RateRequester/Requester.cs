@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using System.Net;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
@@ -7,9 +8,18 @@ namespace RateRequester;
 
 public class Requester
 {
-    public CDIData GetCDI()
+    private readonly ILogger<Requester> _logger;
+    public Requester(ILogger<Requester> logger)
+    {
+        _logger = logger;
+    }
+    public CDIData? GetCDI()
     {
         string responseContent = RequestData(app.Default.CDIEndpoint);
+        if (string.IsNullOrEmpty(responseContent))
+        {
+            return null;
+        }
         string cdiAsJson = CDIData.FormatResponse(responseContent);
         return GetCDI(cdiAsJson);
     }
@@ -18,9 +28,13 @@ public class Requester
         return JsonConvert.DeserializeObject<CDIData>(cdiAsJson) ?? new CDIData();
     }
 
-    public IPCAData GetIPCA()
+    public IPCAData? GetIPCA()
     {
         string responseContent = RequestData(app.Default.IPCAEndpoint);
+        if(string.IsNullOrEmpty(responseContent))
+        {
+            return null;
+        }
         string ipcaAsJson = IPCAData.FormatResponse(responseContent);
         return GetIPCA(ipcaAsJson);
     }
@@ -48,9 +62,8 @@ public class Requester
             }
             catch (WebException ex)
             {
-                //TODO log
-                Console.WriteLine(ex);
-                return ex.Message;
+                _logger.LogError($"fail to query web rates api: {ex.Message}");
+                return string.Empty;
             }
         }
     }
