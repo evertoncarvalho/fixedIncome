@@ -49,7 +49,7 @@ public class PortfolioManager
         }
         return rates;
     }
-    private Holidays GetHolidays()
+    internal Holidays GetHolidays()
     {
         using var sqlite = new AppDbContext();
         return sqlite.Holydays.Select(item => item.Date).ToList();

@@ -261,58 +261,50 @@ public class AssetModel
                     end,
                     holidays));
     }
-
-    public int GetWorkingDaysBetween(
+    internal int GetWorkingDaysBetween(
         DateTime begin,
         DateTime end,
         List<DateTime> holidays)
     {
-        TimeSpan between = end - begin;
-        int workingDays = between.Days + 1;
-        int weeks = workingDays / 7;
-        if (workingDays > weeks * 7)
+        HashSet<DateTime> holidaysSet = [.. holidays];
+        var firstWorkingDay = AdjustWorkingDay(begin, holidaysSet);
+        
+        if (firstWorkingDay > end)
         {
-            int beginDayOfWeek = GetDayOfWeekAsInt(begin.Date);
-            int endDayOfWeek = GetDayOfWeekAsInt(end.Date);
-            if (endDayOfWeek < beginDayOfWeek)
+            return 0;
+        }
+
+        int days = (end - firstWorkingDay).Days;
+        int weeks = days / 7;
+        int leftoverDays = days % 7;
+        int workingDays = weeks * 5;
+        int leftOverBegin = (int)firstWorkingDay.DayOfWeek;
+        for (int i = 0; i < leftoverDays; ++i)
+        {
+            int currentDay = (leftOverBegin + i) % 7;
+            if (currentDay != 0 && currentDay != 6)
             {
-                endDayOfWeek += 7;
-            }
-            if (beginDayOfWeek <= 6)
-            {
-                if (endDayOfWeek >= 7)
-                {
-                    workingDays -= 2;
-                }
-                else if (endDayOfWeek >= 6)
-                {
-                    workingDays -= 1;
-                }
-            }
-            else if (beginDayOfWeek <= 7
-                && endDayOfWeek >= 7)
-            {
-                workingDays -= 1;
+                ++workingDays;
             }
         }
-        workingDays -= weeks * 2;
-        foreach (DateTime holiday in holidays)
-        {
-            if (holiday.DayOfWeek != DayOfWeek.Saturday
-                && holiday.DayOfWeek != DayOfWeek.Sunday
-                && begin.Date <= holiday
-                && holiday <= end.Date)
-            {
-                --workingDays;
-            }
-        }
-        return workingDays;
+
+        int holidayCount = holidaysSet.Count(item =>
+            item >= firstWorkingDay &&
+            item <= end &&
+            item.DayOfWeek != DayOfWeek.Saturday &&
+            item.DayOfWeek != DayOfWeek.Sunday);
+
+        return workingDays - holidayCount;
     }
 
-    private int GetDayOfWeekAsInt(DateTime date)
+    private DateTime AdjustWorkingDay(DateTime begin, HashSet<DateTime> holidaysSet)
     {
-        return date.DayOfWeek == DayOfWeek.Sunday
-            ? 7
-            : (int)date.DayOfWeek;
+        while (begin.DayOfWeek == DayOfWeek.Saturday
+            || begin.DayOfWeek == DayOfWeek.Sunday
+            || holidaysSet.Contains(begin))
+        {
+            begin.AddDays(1);
+        }
+        return begin;
     }
 }

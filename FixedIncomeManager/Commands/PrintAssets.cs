@@ -14,22 +14,23 @@ public class PrintAssets : ICommand<string>
     public bool Available { get { return true; } }
     public string Name { get { return "print-assets"; } }
     public string Usage { get { return Name; } }
-    public string Discription { get { return "Show the list of all available assets in the portfolio."; } }
+    public string Discription { get { return "Print the list of all available assets in the portfolio."; } }
     public async Task<object> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
         => await ExecuteTypedAsync(args, cancellationToken); 
     public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
     {
-        int count = 0;
         StringBuilder stringBuilder = new StringBuilder();
+        var holidays = _portfolioManager.GetHolidays();
         foreach (var item in _portfolioManager.GetAssets())
         {
-            stringBuilder.AppendFormat("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\r\n",
-                ++count,
+            stringBuilder.AppendFormat("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\t\t{9}\r\n",
+                item.Id,
                 item.Capital.ToString("C"),
-                item.Hiring.ToString("dd/MM/yy"),
+                item.UpdatedAt.ToString("dd/MM/yy"),
+                item.Expiration.ToString("dd/MM/yy"),
+                item.GetWorkingDaysBetween(item.UpdatedAt, item.Expiration, holidays),
                 item.CurrentAssetValue.ToString("C"),
                 item.AssetValueAtExpiration.ToString("C"),
-                item.Expiration.ToString("dd/MM/yy"),
                 item.Type,
                 item.Index == Models.AssetIndex.LINKED
                     ? "CDI+"
