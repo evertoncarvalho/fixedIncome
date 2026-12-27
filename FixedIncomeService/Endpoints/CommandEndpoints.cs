@@ -1,4 +1,4 @@
-using FixedIncomeService.Services;
+using FixedIncomeManager.Commands;
 
 namespace Endpoints;
 

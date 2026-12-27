@@ -1,7 +1,6 @@
-using FixedIncomeManager;
-using FixedIncomeManager.Commands;
+using Microsoft.Extensions.Logging;
 
-namespace FixedIncomeService.Services;
+namespace FixedIncomeManager.Commands;
 public class CommandsService
 {
     private readonly ILoggerFactory _loggerFactory;
@@ -17,11 +16,10 @@ public class CommandsService
     }
     public CommandsService(
         PortfolioManager portfolioManager,
-        ILogger<CommandsService> logger,
         ILoggerFactory loggerFactory)
     {
-        _logger = logger;
         _loggerFactory = loggerFactory;
+        _logger = loggerFactory.CreateLogger<CommandsService>();
         InitCommands(portfolioManager);
         _logger.LogInformation("commands initialized");
     }

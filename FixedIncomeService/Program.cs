@@ -1,6 +1,6 @@
 using Endpoints;
+using FixedIncomeManager.Commands;
 using FixedIncomeService.Configurations;
-using FixedIncomeService.Services;
 using FixedIncomeService.Workers;
 using Serilog;
 

@@ -13,26 +13,10 @@ class Program
         Log.Information("start");
         var logFactory = ConfigureLog();
         var portfolio = ConfigurePortfolio(logFactory);
-        var commands = GetCommands(portfolio, logFactory);
-        Loop(PortfolioManager.Instance, commands);
+        var commandService = new CommandsService(portfolio, logFactory);
+        Loop(PortfolioManager.Instance, commandService);
     }
-    static Dictionary<string, ICommandBase> GetCommands(
-        PortfolioManager portfolio,
-        ILoggerFactory loggerFactory)
-    {
-        Dictionary<string, ICommandBase> commands
-            = new Dictionary<string, ICommandBase>(StringComparer.OrdinalIgnoreCase);
-        void Register(ICommandBase command) => commands[command.Name] = command;
-        Register(new PrintRates(portfolio,loggerFactory.CreateLogger<PrintRates>()));
-        Register(new PrintAssets(portfolio,loggerFactory.CreateLogger<PrintAssets>()));
-        Register(new PrintSummary(portfolio,loggerFactory.CreateLogger<PrintSummary>()));
-        Register(new InsertAsset(portfolio,loggerFactory.CreateLogger<InsertAsset>()));
-        Register(new FillDatabase(portfolio,loggerFactory.CreateLogger<FillDatabase>()));
-        Register(new Help(commands.Values));
-
-        return commands;
-    }
-    static void Loop(PortfolioManager manager, Dictionary<string, ICommandBase> commands)
+    static void Loop(PortfolioManager manager, CommandsService commandService)
     {
         while(true)
         {
@@ -50,14 +34,8 @@ class Program
                 Log.CloseAndFlush();
                 return;
             }
-            if(commands.TryGetValue(commandName, out ICommandBase? command))
-            {
-                Console.WriteLine(command.ExecuteAsync(commandArgs).Result.ToString());
-            }
-            else
-            {
-                Console.WriteLine(commands["help"].ExecuteAsync(commandArgs).Result);
-            }
+            var result = commandService.ExecuteAsync(commandName, commandArgs);
+            Console.WriteLine(result.Result);
         }
     }
     static void CreatePersistencyDirectory()
