@@ -13,4 +13,9 @@ internal class AppDbContext : DbContext
     public DbSet<Holiday> Holydays { get; set; }
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         => optionsBuilder.UseSqlite(ConnectionString);
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<AssetModel>()
+            .HasQueryFilter(asset => asset.Expiration >= DateTime.Today);
+    }
 }

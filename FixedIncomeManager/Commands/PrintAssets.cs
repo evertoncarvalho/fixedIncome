@@ -20,8 +20,9 @@ public class PrintAssets : ICommand<string>
     public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
     {
         StringBuilder stringBuilder = new StringBuilder();
+        var assets = _portfolioManager.GetAssets();
         var holidays = _portfolioManager.GetHolidays();
-        foreach (var item in _portfolioManager.GetAssets())
+        foreach (var item in assets)
         {
             stringBuilder.AppendFormat("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\t\t{9}\r\n",
                 item.Id,

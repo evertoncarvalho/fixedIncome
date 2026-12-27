@@ -303,7 +303,7 @@ public class AssetModel
             || begin.DayOfWeek == DayOfWeek.Sunday
             || holidaysSet.Contains(begin))
         {
-            begin.AddDays(1);
+            begin = begin.AddDays(1);
         }
         return begin;
     }
