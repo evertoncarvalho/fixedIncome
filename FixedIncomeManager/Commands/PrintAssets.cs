@@ -20,17 +20,20 @@ public class PrintAssets : ICommand<string>
     public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
     {
         StringBuilder stringBuilder = new StringBuilder();
+        var rates = _portfolioManager.GetRates();
         var assets = _portfolioManager.GetAssets();
         var holidays = _portfolioManager.GetHolidays();
         foreach (var item in assets)
         {
-            stringBuilder.AppendFormat("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\t\t{9}\r\n",
+            item.UpdateAssetsProjections(rates[ToRateIndex(item.Index)], holidays);
+            stringBuilder.AppendFormat("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\t{9}\t\t{10}\r\n",
                 item.Id,
                 item.Capital.ToString("C"),
                 item.UpdatedAt.ToString("dd/MM/yy"),
                 item.Expiration.ToString("dd/MM/yy"),
                 item.GetWorkingDaysBetween(item.UpdatedAt, item.Expiration, holidays),
                 item.CurrentAssetValue.ToString("C"),
+                item.LastAssetValue.ToString("C"),
                 item.AssetValueAtExpiration.ToString("C"),
                 item.Type,
                 item.Index == Models.AssetIndex.LINKED
@@ -39,5 +42,15 @@ public class PrintAssets : ICommand<string>
                 item.Name);
         }
         return stringBuilder.ToString();
+    }
+    private Models.Index ToRateIndex(Models.AssetIndex index)
+    {
+        switch (index)
+        {
+            case Models.AssetIndex.INFLATION_LINKED:
+                return Models.Index.IPCA12;
+            default:
+                return Models.Index.CDI;
+        }
     }
 }
