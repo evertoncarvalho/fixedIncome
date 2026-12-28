@@ -12,33 +12,22 @@ public class InsertAsset : ICommand<string>
         _portfolioManager = portfolioManager;
         _logger = logger;
     }
-    public bool Available { get { return true; } }
-    public string Name { get { return "insert-bond"; } }
-    public string Usage
-    {
-        get
-        {
-            return Name + " <name> <capital> <hiring-date> <broker> <remuneration> <indexer> <rate type> <type> <expiration>";
-        }
-    }
-    public string Discription
-    {
-        get
-        {
-            return "Add new bond into database.";
-        }
-    }
+    public bool Available => true;
+    public string Name => "new-asset";
+    public string Usage => Name +
+        " <name> <capital> <hiring-date> <broker> <remuneration> <indexer> <rate type> <type> <expiration>";
+    public string Discription => "Add new asset into portfolio and update it.";
     public async Task<object> ExecuteAsync(string[] args, CancellationToken cancellationToken = default)
         => await ExecuteTypedAsync(args, cancellationToken); 
     public async Task<string> ExecuteTypedAsync(string[] args, CancellationToken cancellationToken = default)
     {
         string ret = "ok";
-        AssetModel? bond = GetBondFromInput(args, out IEnumerable<string> invalidInputs);
-        if (bond != null)
+        AssetModel? asset = GetAssetFromInput(args, out IEnumerable<string> invalidInputs);
+        if (asset != null)
         {
             //add and save
             DataSource sqlite = DataSource.Instance;
-            sqlite.Insert(bond);
+            sqlite.Insert(asset);
             uint count = 0;
             foreach (var item in sqlite.GetAssets())
             {
@@ -50,13 +39,15 @@ public class InsertAsset : ICommand<string>
                     item.AssetValueAtExpiration.ToString("C"),
                     item.Expiration.ToString("dd/MM/yy"),
                     item.Type,
-                    item.Index == FixedIncomeManager.Models.AssetIndex.LINKED ? "CDI+" : item.Index,
+                    item.Index == AssetIndex.LINKED
+                        ? "CDI+"
+                        : item.Index,
                     item.Name);
             }
         }
         else
         {
-            ret = $"invalid input, check args: {string.Join(", ", invalidInputs)}";
+            ret = $"invalid input, check args: { string.Join(", ", invalidInputs) }";
         }
         return ret;
     }
@@ -66,12 +57,17 @@ public class InsertAsset : ICommand<string>
     /// <param name="args">User input args</param>
     /// <param name="invalidArgs">List of invalid args if any exists.</param>
     /// <returns>Nullable FixedIncomeModel</returns>
-    private AssetModel? GetBondFromInput(string[] args, out IEnumerable<string> invalidArgs)
+    private AssetModel? GetAssetFromInput(string[] args, out IEnumerable<string> invalidArgs)
     {
         /*
-         insert-bond bancoC6 60000 10/12/26 genial 115 cdi floating cdb 10/12/29
+         new-asset bancoC6 60000 10/12/26 genial 115 cdi floating cdb 10/12/29
         */
         Dictionary<string, bool> okCheck = args.ToDictionary(key => key, value => false);
+        if(args.Length != 9)
+        {
+            invalidArgs = new List<string>() { Usage };
+            return null;
+        }
         okCheck[args[0]] = !string.IsNullOrEmpty(args[0]);
         string name = args[0];
         okCheck[args[1]] = double.TryParse(args[1], out double capital);

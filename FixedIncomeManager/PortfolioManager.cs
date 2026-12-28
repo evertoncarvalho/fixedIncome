@@ -50,6 +50,16 @@ public class PortfolioManager
         }
         return rates;
     }
+    public bool InsertAsset(AssetModel asset)
+    {
+        using (var sqlite = new AppDbContext())
+        {
+            sqlite.Assets.Add(asset);
+            sqlite.SaveChanges();
+        }
+        TryUpdatePortfolio(true);
+        return true;
+    }
     internal Holidays GetHolidays()
     {
         using var sqlite = new AppDbContext();
@@ -77,33 +87,6 @@ public class PortfolioManager
         }
         return errorMessage;
     }
-    public bool Add(
-        string name,
-        string broker,
-        double capital,
-        double remuneration,
-        double lastBondValue,
-        AssetType type,
-        AssetIndex index,
-        DateTime hiring,
-        DateTime expiration)
-    {
-        return Add(new AssetModel(
-                        name,
-                        broker,
-                        capital,
-                        lastBondValue,
-                        remuneration,
-                        type,
-                        index,
-                        hiring,
-                        expiration));
-    }
-    private bool Add(AssetModel fixedIncomeData)
-    {
-        //_fixedIncome.Add(fixedIncomeData);
-        return true;
-    }
     public PortfolioSummaryData GetSummary()
     {
         PortfolioSummaryData data = new PortfolioSummaryData();
@@ -118,12 +101,12 @@ public class PortfolioManager
     public void Save()
     {
     }
-    public bool TryUpdatePortfolio()
+    public bool TryUpdatePortfolio(bool force = false)
     {
         var serviceRates = GetCurrentRatesFromService();
         var databaseRates = GetRatesFromDatabase();
         bool updatePortfolio = IsRateChanged(serviceRates, databaseRates);
-        if (updatePortfolio)
+        if (force || updatePortfolio)
         {
             UpdateAssetsProjections(databaseRates);
             UpdateRates(serviceRates);
