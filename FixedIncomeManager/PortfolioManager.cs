@@ -36,10 +36,14 @@ public class PortfolioManager
         }
         TryUpdatePortfolio();
     }
-    public List<AssetModel> GetAssets()
+    public List<AssetModel> GetAssets(ulong id = 0)
     {
         using var sqlite = new AppDbContext();
-        return sqlite.Assets.ToList();
+        if (id == 0)
+        {
+            return sqlite.Assets.ToList();
+        }
+        return sqlite.Assets.Where(asset => asset.Id == id).ToList();
     }
     public Dictionary<Models.Index, RateModel> GetRates()
     {
@@ -108,7 +112,10 @@ public class PortfolioManager
         bool updatePortfolio = IsRateChanged(serviceRates, databaseRates);
         if (force || updatePortfolio)
         {
-            UpdateAssetsProjections(databaseRates);
+            DateTime referenceDate = force
+                ? DateTime.Today
+                : DateTime.Today.AddDays(-1);
+            UpdateAssetsProjections(databaseRates, referenceDate);
             UpdateRates(serviceRates);
         }
         return updatePortfolio;
@@ -145,7 +152,9 @@ public class PortfolioManager
             && !(serviceRates[Models.Index.CDI].Equals(databaseRates[Models.Index.CDI])
                 && serviceRates[Models.Index.IPCA12].Equals(databaseRates[Models.Index.IPCA12]));
     }
-    private void UpdateAssetsProjections(Dictionary<Models.Index, RateModel> rates)
+    private void UpdateAssetsProjections(
+        Dictionary<Models.Index, RateModel> rates,
+        DateTime referenceDate)
     {
         var holidays = GetHolidays();
         using var sqlite = new AppDbContext();
@@ -155,6 +164,7 @@ public class PortfolioManager
                 item.Index == AssetIndex.INFLATION_LINKED
                     ? rates[Models.Index.IPCA12]
                     : rates[Models.Index.CDI],
+                referenceDate,
                 holidays);
         }
         sqlite.SaveChanges();

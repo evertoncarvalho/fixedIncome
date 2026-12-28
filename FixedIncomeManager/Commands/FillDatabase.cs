@@ -64,6 +64,7 @@ public class FillDatabase : ICommand<string>
                     asset.UpdateAssetsProjections(asset.Index == AssetIndex.INFLATION_LINKED
                             ? rates[Models.Index.IPCA12]
                             : rates[Models.Index.CDI],
+                        updatedAt,
                         holidays);
                     items.Add(asset);
                 }

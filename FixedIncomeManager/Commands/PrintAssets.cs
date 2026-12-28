@@ -21,19 +21,24 @@ public class PrintAssets : ICommand<string>
     {
         StringBuilder stringBuilder = new StringBuilder();
         var rates = _portfolioManager.GetRates();
-        var assets = _portfolioManager.GetAssets();
+        var assets = args.Length != 0
+            ? _portfolioManager.GetAssets(ulong.Parse(args[0]))
+            : _portfolioManager.GetAssets();
         var holidays = _portfolioManager.GetHolidays();
         foreach (var item in assets)
         {
-            item.UpdateAssetsProjections(rates[ToRateIndex(item.Index)], holidays);
+            item.UpdateAssetsProjections(
+                rates[ToRateIndex(item.Index)],
+                DateTime.Today,
+                holidays);
             stringBuilder.AppendFormat("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\t{9}\t\t{10}\r\n",
                 item.Id,
                 item.Capital.ToString("C"),
                 item.UpdatedAt.ToString("dd/MM/yy"),
                 item.Expiration.ToString("dd/MM/yy"),
                 item.GetWorkingDaysBetween(item.UpdatedAt, item.Expiration, holidays),
-                item.CurrentAssetValue.ToString("C"),
                 item.LastAssetValue.ToString("C"),
+                item.CurrentAssetValue.ToString("C"),
                 item.AssetValueAtExpiration.ToString("C"),
                 item.Type,
                 item.Index == Models.AssetIndex.LINKED

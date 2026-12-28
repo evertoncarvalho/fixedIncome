@@ -177,9 +177,13 @@ public class AssetModel
 
     public void UpdateAssetsProjections(
         RateModel rate,
+        DateTime referenceDate,
         List<DateTime> holidays)
     {
-        DateTime referenceDate = DateTime.Today.AddDays(-1);
+        if (Index == AssetIndex.INFLATION_LINKED)
+        {
+            Console.WriteLine("break;");
+        }
         if (Index == AssetIndex.FIXED)
         {
             UpdateFixedProjection(referenceDate, rate, holidays!);
@@ -191,7 +195,30 @@ public class AssetModel
         NetAssetValueAtExpiration = CurrentAssetValue * (1 - Tax);
         UpdatedAt = referenceDate;
     }
-
+    public void UpdateFixedProjection(
+        DateTime referenceDate,
+        RateModel rate,
+        List<DateTime> holidays)
+    {
+        if (rate == null)
+        {
+            return;
+        }
+        CurrentAssetValue = GetFutureValue(
+            Capital,
+            Hiring,
+            referenceDate,
+            holidays,
+            rate,
+            AssetIndex.FIXED);
+        AssetValueAtExpiration = GetFutureValue(
+            Capital,
+            Hiring,
+            Expiration,
+            holidays,
+            rate,
+            AssetIndex.FIXED);
+    }
     public void UpdateFloatingProjection(
         DateTime referenceDate,
         RateModel rate,
@@ -217,32 +244,6 @@ public class AssetModel
             rate,
             AssetIndex.FLOATING);
     }
-
-    public void UpdateFixedProjection(
-        DateTime referenceDate,
-        RateModel rate,
-        List<DateTime> holidays)
-    {
-        if (rate == null)
-        {
-            return;
-        }
-        CurrentAssetValue = GetFutureValue(
-            Capital,
-            Hiring,
-            referenceDate,
-            holidays,
-            rate,
-            AssetIndex.FIXED);
-        AssetValueAtExpiration = GetFutureValue(
-            Capital,
-            Hiring,
-            Expiration,
-            holidays,
-            rate,
-            AssetIndex.FIXED);
-    }
-
     public double GetFutureValue(
         double initialValue,
         DateTime begin,
@@ -254,12 +255,12 @@ public class AssetModel
         double assetRate = index == AssetIndex.FIXED
             ? GetDailyFixedRateRemuneration()
             : GetDailyFloatingRateRemuneration(rate.Rate);
+        int workingDays = GetWorkingDaysBetween(
+            begin,
+            end,
+            holidays);
         return initialValue *
-            Math.Pow(1 + assetRate,
-                GetWorkingDaysBetween(
-                    begin,
-                    end,
-                    holidays));
+            Math.Pow(1 + assetRate, workingDays);
     }
     internal int GetWorkingDaysBetween(
         DateTime begin,
@@ -268,13 +269,13 @@ public class AssetModel
     {
         HashSet<DateTime> holidaysSet = [.. holidays];
         var firstWorkingDay = AdjustWorkingDay(begin, holidaysSet);
-        
+
         if (firstWorkingDay > end)
         {
             return 0;
         }
 
-        int days = (end - firstWorkingDay).Days;
+        int days = (end - firstWorkingDay).Days + 1;
         int weeks = days / 7;
         int leftoverDays = days % 7;
         int workingDays = weeks * 5;
@@ -290,7 +291,7 @@ public class AssetModel
 
         int holidayCount = holidaysSet.Count(item =>
             item >= firstWorkingDay &&
-            item <= end &&
+            item < end &&
             item.DayOfWeek != DayOfWeek.Saturday &&
             item.DayOfWeek != DayOfWeek.Sunday);
 
