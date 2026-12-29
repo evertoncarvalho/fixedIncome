@@ -4,6 +4,7 @@ using RateRequester;
 using Microsoft.Extensions.Logging;
 
 using Holidays = System.Collections.Generic.List<System.DateTime>;
+using Microsoft.EntityFrameworkCore;
 
 namespace FixedIncomeManager;
 
@@ -105,10 +106,12 @@ public class PortfolioManager
     public void Save()
     {
     }
-    public bool TryUpdatePortfolio(bool force = false)
+    public bool TryUpdatePortfolio(
+        AppDbContext sqlite,
+        bool force = false)
     {
         var serviceRates = GetCurrentRatesFromService();
-        var databaseRates = GetRatesFromDatabase();
+        var databaseRates = GetRatesFromDatabase(sqlite);
         bool updatePortfolio = IsRateChanged(serviceRates, databaseRates);
         if (force || updatePortfolio)
         {
@@ -135,10 +138,10 @@ public class PortfolioManager
     /// <summary>
     /// Get current CDI and IPCA12 rates from database
     /// </summary>
-    private Dictionary<Models.Index, RateModel> GetRatesFromDatabase()
+    private Dictionary<Models.Index, RateModel> GetRatesFromDatabase(
+        AppDbContext sqlite)
     {
         Dictionary<Models.Index, RateModel> rates = new();
-        using var sqlite = new AppDbContext();
         rates[Models.Index.CDI] = sqlite.Rates.Where(item => item.Type == Models.Index.CDI).FirstOrDefault()
             ?? new RateModel(Models.Index.CDI);
         rates[Models.Index.IPCA12] = sqlite.Rates.Where(item => item.Type == Models.Index.IPCA12).FirstOrDefault()
@@ -153,12 +156,25 @@ public class PortfolioManager
                 && serviceRates[Models.Index.IPCA12].Equals(databaseRates[Models.Index.IPCA12]));
     }
     private void UpdateAssetsProjections(
+        AppDbContext sqlite,
         Dictionary<Models.Index, RateModel> rates,
         DateTime referenceDate)
     {
-        var holidays = GetHolidays();
-        using var sqlite = new AppDbContext();
-        foreach (AssetModel item in sqlite.Assets)
+        var holidays = sqlite.Holydays.Select(item => item.Date).ToList();
+        UpdateAssetsProjections(
+            rates,
+            referenceDate,
+            sqlite.Assets,
+            holidays);
+        sqlite.SaveChanges();
+    }
+    private void UpdateAssetsProjections(
+        Dictionary<Models.Index, RateModel> rates,
+        DateTime referenceDate,
+        DbSet<AssetModel> assets,
+        List<DateTime> holidays)
+    {
+        foreach (AssetModel item in assets)
         {
             item.UpdateAssetsProjections(
                 item.Index == AssetIndex.INFLATION_LINKED
@@ -167,7 +183,6 @@ public class PortfolioManager
                 referenceDate,
                 holidays);
         }
-        sqlite.SaveChanges();
     }
     private void UpdateRates(Dictionary<Models.Index, RateModel> rates)
     {
