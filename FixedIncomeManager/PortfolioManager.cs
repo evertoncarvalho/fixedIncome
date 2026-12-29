@@ -19,7 +19,7 @@ public class PortfolioManager
         ILoggerFactory loggerFactory,
         string connectionString)
     {
-        if(_instance is not null)
+        if (_instance is not null)
         {
             throw new InvalidOperationException("Initialize() cannot to be called twice");
         }
@@ -31,11 +31,9 @@ public class PortfolioManager
     {
         _loggerFactory = loggerFactory;
         _logger = loggerFactory.CreateLogger<PortfolioManager>();
-        using (var sqlite = new AppDbContext())
-        {
-            sqlite.Database.EnsureCreated(); //TODO use Migrate instead
-        }
-        TryUpdatePortfolio();
+        using var sqlite = new AppDbContext();
+        sqlite.Database.EnsureCreated(); //TODO use Migrate instead
+        TryUpdatePortfolio(sqlite);
     }
     public List<AssetModel> GetAssets(ulong id = 0)
     {
@@ -48,7 +46,11 @@ public class PortfolioManager
     }
     public Dictionary<Models.Index, RateModel> GetRates()
     {
-        var rates = GetRatesFromDatabase();
+        Dictionary<Models.Index, RateModel> rates;
+        using (var sqlite = new AppDbContext())
+        {
+            rates = GetRatesFromDatabase(sqlite);
+        }
         if (rates.Select(item => item.Value.Rate == 0).Any())
         {
             rates = GetCurrentRatesFromService();
@@ -57,12 +59,10 @@ public class PortfolioManager
     }
     public bool InsertAsset(AssetModel asset)
     {
-        using (var sqlite = new AppDbContext())
-        {
-            sqlite.Assets.Add(asset);
-            sqlite.SaveChanges();
-        }
-        TryUpdatePortfolio(true);
+        using var sqlite = new AppDbContext();
+        sqlite.Assets.Add(asset);
+        sqlite.SaveChanges();
+        TryUpdatePortfolio(sqlite, true);
         return true;
     }
     internal Holidays GetHolidays()
@@ -106,7 +106,12 @@ public class PortfolioManager
     public void Save()
     {
     }
-    public bool TryUpdatePortfolio(
+    public bool TryUpdatePortfolio()
+    {
+        using var sqlite = new AppDbContext();
+        return TryUpdatePortfolio(sqlite);
+    }
+    private bool TryUpdatePortfolio(
         AppDbContext sqlite,
         bool force = false)
     {
@@ -118,7 +123,7 @@ public class PortfolioManager
             DateTime referenceDate = force
                 ? DateTime.Today
                 : DateTime.Today.AddDays(-1);
-            UpdateAssetsProjections(databaseRates, referenceDate);
+            UpdateAssetsProjections(sqlite, databaseRates, referenceDate);
             UpdateRates(serviceRates);
         }
         return updatePortfolio;
