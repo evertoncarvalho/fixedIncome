@@ -25,11 +25,9 @@ public class InsertAsset : ICommand<string>
         AssetModel? asset = GetAssetFromInput(args, out IEnumerable<string> invalidInputs);
         if (asset != null)
         {
-            //add and save
-            DataSource sqlite = DataSource.Instance;
-            sqlite.Insert(asset);
+            _portfolioManager.InsertAsset(asset);
             uint count = 0;
-            foreach (var item in sqlite.GetAssets())
+            foreach (var item in _portfolioManager.GetAssets())
             {
                 Console.WriteLine("{0}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\t{8}\r",
                     ++count,

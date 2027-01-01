@@ -136,7 +136,7 @@ public class AssetModel
         AssetIndex index,
         AssetType type,
         DateTime expiration)
-        : this(name, broker, capital, 0, remuneration, type, index, hiring, expiration)
+        : this(name, broker, capital, 0, remuneration, type, index, hiring, expiration, hiring)
     {
         LastAssetValue = capital;
     }
@@ -149,7 +149,8 @@ public class AssetModel
         AssetType type,
         AssetIndex index,
         DateTime hiring,
-        DateTime expiration)
+        DateTime expiration,
+        DateTime updatedAt)
     {
         Name = name;
         Broker = broker;
@@ -160,6 +161,7 @@ public class AssetModel
         Index = index;
         Hiring = hiring;
         Expiration = expiration;
+        UpdatedAt = updatedAt;
         _calculator = index == AssetIndex.FIXED
             ? new FixedCalculator()
             : new FloatingCalculator();
@@ -180,10 +182,6 @@ public class AssetModel
         DateTime referenceDate,
         List<DateTime> holidays)
     {
-        if (Index == AssetIndex.INFLATION_LINKED)
-        {
-            Console.WriteLine("break;");
-        }
         if (Index == AssetIndex.FIXED)
         {
             UpdateFixedProjection(referenceDate, rate, holidays!);

@@ -34,6 +34,7 @@ public class PortfolioManager
         using var sqlite = new AppDbContext();
         sqlite.Database.EnsureCreated(); //TODO use Migrate instead
         TryUpdatePortfolio(sqlite);
+        sqlite.SaveChanges();
     }
     public List<AssetModel> GetAssets(ulong id = 0)
     {
@@ -60,10 +61,22 @@ public class PortfolioManager
     public bool InsertAsset(AssetModel asset)
     {
         using var sqlite = new AppDbContext();
-        sqlite.Assets.Add(asset);
-        sqlite.SaveChanges();
-        TryUpdatePortfolio(sqlite, true);
-        return true;
+        using var transaction = sqlite.Database.BeginTransaction();
+        try
+        {
+            sqlite.Assets.Add(asset);
+            sqlite.SaveChangesAsync();
+            TryUpdatePortfolio(sqlite, true);
+            sqlite.SaveChanges();
+            transaction.Commit();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            transaction.Rollback();
+            _logger.LogError(ex.Message);
+            return false;
+        }
     }
     internal Holidays GetHolidays()
     {
@@ -94,7 +107,7 @@ public class PortfolioManager
     }
     public PortfolioSummaryData GetSummary()
     {
-        PortfolioSummaryData data = new PortfolioSummaryData();
+        PortfolioSummaryData data = new();
         //foreach (AssetModel item in _fixedIncome)
         //{
         //    data.Capital += item.Capital;
@@ -109,7 +122,9 @@ public class PortfolioManager
     public bool TryUpdatePortfolio()
     {
         using var sqlite = new AppDbContext();
-        return TryUpdatePortfolio(sqlite);
+        var ok = TryUpdatePortfolio(sqlite);
+        sqlite.SaveChanges();
+        return ok;
     }
     private bool TryUpdatePortfolio(
         AppDbContext sqlite,
@@ -124,7 +139,7 @@ public class PortfolioManager
                 ? DateTime.Today
                 : DateTime.Today.AddDays(-1);
             UpdateAssetsProjections(sqlite, databaseRates, referenceDate);
-            UpdateRates(serviceRates);
+            UpdateRates(sqlite, serviceRates);
         }
         return updatePortfolio;
     }
@@ -133,9 +148,9 @@ public class PortfolioManager
     /// </summary>
     private Dictionary<Models.Index, RateModel> GetCurrentRatesFromService()
     {
-        Dictionary<Models.Index, RateModel> currentRates = new();
+        Dictionary<Models.Index, RateModel> currentRates = [];
 
-        Requester requester = new Requester(_loggerFactory.CreateLogger<Requester>());
+        Requester requester = new(_loggerFactory.CreateLogger<Requester>());
         currentRates[Models.Index.CDI] = new RateModel(Models.Index.CDI, requester.GetCDI()?.Rate ?? 0);
         currentRates[Models.Index.IPCA12] = new RateModel(Models.Index.IPCA12, requester.GetIPCA()?.Rate ?? 0);
         return currentRates;
@@ -146,11 +161,13 @@ public class PortfolioManager
     private Dictionary<Models.Index, RateModel> GetRatesFromDatabase(
         AppDbContext sqlite)
     {
-        Dictionary<Models.Index, RateModel> rates = new();
-        rates[Models.Index.CDI] = sqlite.Rates.Where(item => item.Type == Models.Index.CDI).FirstOrDefault()
-            ?? new RateModel(Models.Index.CDI);
-        rates[Models.Index.IPCA12] = sqlite.Rates.Where(item => item.Type == Models.Index.IPCA12).FirstOrDefault()
-            ?? new RateModel(Models.Index.IPCA12);
+        Dictionary<Models.Index, RateModel> rates = new()
+        {
+            [Models.Index.CDI] = sqlite.Rates.Where(item => item.Type == Models.Index.CDI).FirstOrDefault()
+            ?? new RateModel(Models.Index.CDI),
+            [Models.Index.IPCA12] = sqlite.Rates.Where(item => item.Type == Models.Index.IPCA12).FirstOrDefault()
+            ?? new RateModel(Models.Index.IPCA12)
+        };
         return rates;
     }
     private bool IsRateChanged(Dictionary<Models.Index, RateModel> serviceRates,
@@ -171,7 +188,6 @@ public class PortfolioManager
             referenceDate,
             sqlite.Assets,
             holidays);
-        sqlite.SaveChanges();
     }
     private void UpdateAssetsProjections(
         Dictionary<Models.Index, RateModel> rates,
@@ -189,14 +205,14 @@ public class PortfolioManager
                 holidays);
         }
     }
-    private void UpdateRates(Dictionary<Models.Index, RateModel> rates)
+    private void UpdateRates(
+        AppDbContext sqlite,
+        Dictionary<Models.Index, RateModel> rates)
     {
-        using var sqlite = new AppDbContext();
         sqlite.Rates.RemoveRange(sqlite.Rates);
         foreach (var item in rates)
         {
             sqlite.Rates.Add(item.Value);
         }
-        sqlite.SaveChanges();
     }
 }
